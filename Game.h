@@ -1,0 +1,123 @@
+// Game.h
+// Public interface for the Game/Board class: the single point of contact
+// between Person A's logic, Person B's rendering, and Person C's loop/input.
+//
+// Design intent (agreed as a team):
+//   - Person A implements Game.cpp with the real rules.
+//   - Person B only ever calls the const getters below to draw a frame.
+//   - Person C only ever calls the action methods + tick() from the loop,
+//     and reads getState()/getGameOverFlag() to drive the state machine.
+//   - Everyone else can build/link against this header with a stub .cpp
+//     before A's real implementation lands.
+//
+// AI-ASSISTANCE NOTE: Drafted with AI assistance per professor's approval, for
+// boilerplate constants/enums only. Reviewed and adopted by the team.
+
+#ifndef TETRIS_GAME_H
+#define TETRIS_GAME_H
+
+#include <array>
+#include <vector>
+#include <optional>
+
+#include "Constants.h"
+#include "GameState.h"
+#include "Tetromino.h"
+
+namespace tetris {
+
+// One row of the board grid, one PieceType per cell.
+using BoardRow = std::array<PieceType, kBoardWidth>;
+
+// Full board grid, including hidden rows above the visible area.
+using BoardGrid = std::array<BoardRow, kBoardTotalHeight>;
+
+class Game {
+public:
+    Game();
+    ~Game();
+
+    // Not copyable: Game owns gameplay state (and, via composition, may own
+    // RAII-wrapped Allegro resources through other classes). Moving is fine.
+    Game(const Game&) = delete;
+    Game& operator=(const Game&) = delete;
+    Game(Game&&) noexcept = default;
+    Game& operator=(Game&&) noexcept = default;
+
+    // -----------------------------------------------------------------
+    // Lifecycle
+    // -----------------------------------------------------------------
+
+    // Resets the board, score, level, queue, and spawns the first piece.
+    // Call when entering Playing from Menu or after GameOver -> restart.
+    void reset();
+
+    // Advances game logic by one fixed timestep (gravity, lock delay, etc.).
+    // Called once per tick by Person C's fixed-timestep loop while
+    // getState() == GameState::Playing.
+    void tick(double deltaSeconds);
+
+    // -----------------------------------------------------------------
+    // Player actions (Person C calls these from input handling)
+    // -----------------------------------------------------------------
+
+    void moveLeft();
+    void moveRight();
+    void rotateCW();
+    void rotateCCW();
+    void softDrop();   // hold-to-fall-faster; one "step" per call
+    void hardDrop();   // instantly drop and lock
+    void hold();       // swap active piece with the held piece
+
+    // -----------------------------------------------------------------
+    // State machine plumbing
+    // -----------------------------------------------------------------
+
+    GameState getState() const;
+    void setState(GameState newState);
+
+    // -----------------------------------------------------------------
+    // Read-only getters for the renderer (Person B)
+    // -----------------------------------------------------------------
+
+    // Locked-in cells only; does not include the active/ghost piece.
+    const BoardGrid& getGrid() const;
+
+    const ActivePiece& getActivePiece() const;
+
+    // Where the active piece would land if hard-dropped right now.
+    GridPos getGhostPosition() const;
+
+    // Upcoming pieces, front() is the next piece to spawn.
+    const std::vector<PieceType>& getNextQueue() const;
+
+    // Empty if nothing is held yet.
+    std::optional<PieceType> getHeldPiece() const;
+
+    int getScore() const;
+    int getLevel() const;
+    int getLinesCleared() const;
+
+    // True once a spawned piece immediately collides (classic top-out).
+    bool isGameOver() const;
+
+private:
+    GameState state_ = GameState::Menu;
+
+    BoardGrid grid_{};
+    ActivePiece activePiece_{};
+    std::vector<PieceType> nextQueue_;
+    std::optional<PieceType> heldPiece_;
+    bool holdUsedThisTurn_ = false;
+
+    int score_ = 0;
+    int level_ = 0;
+    int linesCleared_ = 0;
+    bool gameOver_ = false;
+
+    double gravityAccumulator_ = 0.0;
+};
+
+} // namespace tetris
+
+#endif // TETRIS_GAME_H
