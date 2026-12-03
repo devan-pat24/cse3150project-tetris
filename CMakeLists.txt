@@ -1,0 +1,97 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(Tetris LANGUAGES CXX)
+
+# ---------------------------------------------------------------------------
+# Compiler settings shared by every target
+# ---------------------------------------------------------------------------
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # lets editors/clangd see include paths
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+
+add_library(tetris_warnings INTERFACE)
+if(MSVC)
+    target_compile_options(tetris_warnings INTERFACE /W4 /permissive-)
+else()
+    target_compile_options(tetris_warnings INTERFACE -Wall -Wextra -Wpedantic)
+endif()
+
+# ---------------------------------------------------------------------------
+# Allegro 5, found through pkg-config.
+# Works with MSYS2 (Windows), Homebrew (macOS) and apt/dnf (Linux).
+# ---------------------------------------------------------------------------
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(ALLEGRO REQUIRED IMPORTED_TARGET
+    allegro-5
+    allegro_main-5
+    allegro_primitives-5
+    allegro_font-5
+    allegro_ttf-5
+    allegro_image-5
+    allegro_audio-5
+    allegro_acodec-5
+)
+# Core Allegro only (no addons). Constants.h needs it for ALLEGRO_COLOR.
+pkg_check_modules(ALLEGRO_CORE REQUIRED IMPORTED_TARGET allegro-5)
+
+# ---------------------------------------------------------------------------
+# tetris_core: game rules (Person A). No display, audio or input code here,
+# so it can be unit tested without opening a window.
+# Add A's new .cpp files to this list.
+# ---------------------------------------------------------------------------
+add_library(tetris_core STATIC
+    Game.cpp
+)
+target_include_directories(tetris_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(tetris_core
+    PUBLIC  PkgConfig::ALLEGRO_CORE
+    PRIVATE tetris_warnings
+)
+
+# ---------------------------------------------------------------------------
+# tetris: the game itself (loop, input, audio, rendering).
+# Built once main.cpp exists. Add B's and C's .cpp files to TETRIS_APP_SOURCES.
+# ---------------------------------------------------------------------------
+set(TETRIS_APP_SOURCES
+    main.cpp
+)
+
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
+    add_executable(tetris ${TETRIS_APP_SOURCES})
+    target_link_libraries(tetris PRIVATE tetris_core PkgConfig::ALLEGRO tetris_warnings)
+
+    # Copy assets/ (fonts, sounds, images) next to the executable so the game
+    # can load them with relative paths.
+    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/assets)
+        add_custom_command(TARGET tetris POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+                    ${CMAKE_CURRENT_SOURCE_DIR}/assets
+                    $<TARGET_FILE_DIR:tetris>/assets
+            COMMENT "Copying assets next to the executable"
+        )
+    endif()
+else()
+    message(STATUS "main.cpp not found yet: skipping the 'tetris' executable")
+endif()
+
+# ---------------------------------------------------------------------------
+# build_check: confirms the toolchain, Allegro and every addon link and
+# initialise on this machine. Run it after setting up a new computer.
+# ---------------------------------------------------------------------------
+add_executable(build_check tools/build_check.cpp)
+target_link_libraries(build_check PRIVATE tetris_core PkgConfig::ALLEGRO tetris_warnings)
+
+# ---------------------------------------------------------------------------
+# Tests (run with: ctest --test-dir build)
+# Person A: put unit tests in tests/ and add them here, for example:
+#   add_executable(game_tests tests/game_tests.cpp)
+#   target_link_libraries(game_tests PRIVATE tetris_core tetris_warnings)
+#   add_test(NAME game_tests COMMAND game_tests)
+# ---------------------------------------------------------------------------
+enable_testing()
+add_test(NAME build_check COMMAND build_check)
