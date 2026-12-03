@@ -1,0 +1,19 @@
+# CMake build output
+build/
+cmake-build-*/
+out/
+
+# Editor / IDE files
+.vscode/
+.idea/
+.vs/
+*.swp
+.DS_Store
+
+# Compiled files
+*.o
+*.obj
+*.exe
+*.a
+*.lib
+*.dll
