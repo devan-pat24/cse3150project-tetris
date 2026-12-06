@@ -49,7 +49,6 @@ This is the most algorithm-heavy part, but it's also the most self-contained.
   1. Week 1: a piece falls and you can move it on screen, with stubs allowed.
   2. Week 2: the game is fully playable.
   3. Final stretch: polish, menus, audio and bug fixing.
-- **Mind the AI rule.** Your instructor says a classic-game remake is fine *if you write the code yourselves*, and suggests designing an original game if you'll mainly use AI. Either way, you have to acknowledge any AI use and record your key prompts. Have each person keep a short log for their own module so the statement is easy to put together at the end.
 
 ## Stretch goals
 

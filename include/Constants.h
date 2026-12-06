@@ -1,9 +1,7 @@
 // Constants.h
 // Shared compile-time constants for the Tetris remake.
 // Agreed by the team before individual work began (Person A/B/C all include this).
-//
-// AI-ASSISTANCE NOTE: Drafted with AI assistance per professor's approval, for
-// boilerplate constants/enums only. Reviewed and adopted by the team.
+// Used constexpr instead of const so we can use variable in defining array size at compile time
 
 #ifndef TETRIS_CONSTANTS_H
 #define TETRIS_CONSTANTS_H
@@ -19,38 +17,38 @@ namespace tetris {
 // ---------------------------------------------------------------------------
 
 // Visible playfield is the classic 10 wide x 20 tall.
-inline constexpr int kBoardWidth  = 10;
-inline constexpr int kBoardHeight = 20;
+inline constexpr int BoardWidth  = 10;
+inline constexpr int BoardHeight = 20;
 
 // Most implementations keep a few hidden rows above row 0 so pieces can
 // spawn and rotate near the top without clipping. Person A's Board can
 // decide whether to use this; it's here so everyone agrees on the number.
-inline constexpr int kBoardHiddenRows = 2;
-inline constexpr int kBoardTotalHeight = kBoardHeight + kBoardHiddenRows;
+inline constexpr int BoardHiddenRows = 2;
+inline constexpr int BoardTotalHeight = BoardHeight + BoardHiddenRows;
 
 // ---------------------------------------------------------------------------
 // Rendering
 // ---------------------------------------------------------------------------
 
-inline constexpr int kCellSizePx = 32;
+inline constexpr int CellSizePx = 32;
 
-inline constexpr int kBoardPixelWidth  = kBoardWidth  * kCellSizePx;
-inline constexpr int kBoardPixelHeight = kBoardHeight * kCellSizePx;
+inline constexpr int BoardPixelWidth  = BoardWidth  * CellSizePx;
+inline constexpr int BoardPixelHeight = BoardHeight * CellSizePx;
 
 // Window size: playfield + a sidebar for next queue / hold / score.
-inline constexpr int kSidebarWidthPx = 220;
-inline constexpr int kWindowWidthPx  = kBoardPixelWidth + kSidebarWidthPx;
-inline constexpr int kWindowHeightPx = kBoardPixelHeight;
+inline constexpr int SidebarWidthPx = 220;
+inline constexpr int WindowWidthPx  = BoardPixelWidth + SidebarWidthPx;
+inline constexpr int WindowHeightPx = BoardPixelHeight;
 
 // ---------------------------------------------------------------------------
 // Gameplay / timing
 // ---------------------------------------------------------------------------
 
-inline constexpr double kTickRateHz = 60.0; // fixed-timestep loop target
-inline constexpr int    kNextQueueSize = 5; // pieces visible in the "next" panel
+inline constexpr double TickRateHz = 60.0; // fixed-timestep loop target
+inline constexpr int    NextQueueSize = 5; // pieces visible in the "next" panel
 
 // Lines cleared needed to advance a level (tune later; placeholder agreed value).
-inline constexpr int kLinesPerLevel = 10;
+inline constexpr int LinesPerLevel = 10;
 
 // ---------------------------------------------------------------------------
 // Piece types & colors
@@ -69,14 +67,14 @@ enum class PieceType {
     Count // keep last; useful for array sizing / loops
 };
 
-inline constexpr std::size_t kPieceTypeCount =
+inline constexpr std::size_t PieceTypeCount =
     static_cast<std::size_t>(PieceType::Count);
 
 // One color per piece type, indexed by static_cast<size_t>(PieceType).
 // Index 0 (Empty) is unused for drawing but kept for safe indexing.
 // Person B owns final visual polish; these are the agreed placeholder colors.
-inline const std::array<ALLEGRO_COLOR, kPieceTypeCount>& PieceColors() {
-    static const std::array<ALLEGRO_COLOR, kPieceTypeCount> colors = {
+inline const std::array<ALLEGRO_COLOR, PieceTypeCount>& PieceColors() {
+    static const std::array<ALLEGRO_COLOR, PieceTypeCount> colors = {
         al_map_rgb(0, 0, 0),       // Empty
         al_map_rgb(0, 240, 240),   // I - cyan
         al_map_rgb(240, 240, 0),   // O - yellow

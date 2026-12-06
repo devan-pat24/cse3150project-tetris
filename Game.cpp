@@ -29,10 +29,10 @@ void Game::reset() {
         row.fill(PieceType::Empty);
     }
 
-    activePiece_ = ActivePiece{PieceType::T, 0, GridPos{kBoardWidth / 2, 0}};
+    activePiece_ = ActivePiece{PieceType::T, 0, GridPos{BoardWidth / 2, 0}};
 
     nextQueue_.clear();
-    nextQueue_.assign(kNextQueueSize, PieceType::I); // placeholder: all "I"
+    nextQueue_.assign(NextQueueSize, PieceType::I); // placeholder: all "I"
 
     heldPiece_.reset();
     holdUsedThisTurn_ = false;
@@ -90,7 +90,7 @@ const ActivePiece& Game::getActivePiece() const {
 
 GridPos Game::getGhostPosition() const {
     // Stub: ghost piece just sits at the bottom row directly below spawn.
-    return GridPos{activePiece_.position.x, kBoardTotalHeight - 1};
+    return GridPos{activePiece_.position.x, BoardTotalHeight - 1};
 }
 
 const std::vector<PieceType>& Game::getNextQueue() const {

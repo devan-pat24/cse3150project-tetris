@@ -32,17 +32,17 @@ struct GridPos {
 // offsets from the piece's origin. Person A fills in the real SRS data
 // (e.g. in Tetromino.cpp); this is just the shape of the data everyone
 // else's code assumes.
-inline constexpr int kCellsPerPiece = 4;
-inline constexpr int kRotationStates = 4;
+const int CellsPerPiece = 4;
+const int RotationStates = 4;
 
-using RotationShape = std::array<GridPos, kCellsPerPiece>;
-using RotationTable = std::array<RotationShape, kRotationStates>;
+using RotationShape = std::array<GridPos, CellsPerPiece>;
+using RotationTable = std::array<RotationShape, RotationStates>;
 
 // A piece instance as it exists on the board: what it is, which rotation
 // state it's in, and where its origin sits in board-grid coordinates.
 struct ActivePiece {
     PieceType type = PieceType::Empty;
-    int rotationState = 0;     // 0..kRotationStates-1
+    int rotationState = 0;     // 0..RotationStates-1
     GridPos position{0, 0};    // origin cell on the board grid
 };
 
