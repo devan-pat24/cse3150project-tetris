@@ -1,9 +1,7 @@
 // Constants.h
 // Shared compile-time constants for the Tetris remake.
 // Agreed by the team before individual work began (Person A/B/C all include this).
-//
-// AI-ASSISTANCE NOTE: Drafted with AI assistance per professor's approval, for
-// boilerplate constants/enums only. Reviewed and adopted by the team.
+// Used constexpr instead of const so we can use variable in defining array size at compile time
 
 #ifndef TETRIS_CONSTANTS_H
 #define TETRIS_CONSTANTS_H
