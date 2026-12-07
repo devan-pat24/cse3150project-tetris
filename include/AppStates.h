@@ -14,6 +14,7 @@
 #include <memory>
 
 #include "AppState.h"
+#include "InputHandler.h"
 
 namespace tetris {
 
@@ -24,17 +25,23 @@ public:
     void onKeyDown(StateContext& ctx, int keycode) override;
 };
 
-// A game in progress. Advances the game every tick; P or Esc pauses.
-// Movement keys are added in step 2 (input with DAS/ARR).
+// A game in progress. Game keys go through the InputHandler; P or Esc
+// pauses, and so does switching to another window.
 class PlayingState final : public AppState {
 public:
     GameState id() const override { return GameState::Playing; }
     void onKeyDown(StateContext& ctx, int keycode) override;
+    void onKeyUp(StateContext& ctx, int keycode) override;
+    void onFocusLost(StateContext& ctx) override;
     void onTick(StateContext& ctx, double deltaSeconds) override;
 
 private:
     // Moves to GameOver once the game has topped out.
     static void checkGameOver(StateContext& ctx);
+
+    // Held keys belong to this state: leaving Playing (pausing) drops them,
+    // so nothing keeps sliding after the game resumes.
+    InputHandler input_;
 };
 
 // Game frozen. P or Esc resumes.

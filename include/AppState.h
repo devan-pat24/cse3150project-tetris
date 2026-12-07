@@ -21,6 +21,7 @@
 namespace tetris {
 
 class Game;
+class KeyBindings;
 
 // What a state may do to the app around it. States depend on this
 // interface, not on the concrete StateMachine ("program to an interface"),
@@ -30,6 +31,10 @@ public:
     virtual ~StateContext() = default;
 
     virtual Game& game() = 0;
+
+    // Which key runs which game command. Lives outside the states so a
+    // remapping survives pausing and restarting.
+    virtual const KeyBindings& keyBindings() const = 0;
 
     // Ask to switch to another state. The switch happens after the current
     // handler returns, so a state never destroys itself mid-call.
@@ -59,6 +64,13 @@ public:
 
     // Called for every key press (Allegro keycode, e.g. ALLEGRO_KEY_ENTER).
     virtual void onKeyDown(StateContext& ctx, int keycode) = 0;
+
+    // Called for every key release.
+    virtual void onKeyUp(StateContext& /*ctx*/, int /*keycode*/) {}
+
+    // Called when the window loses keyboard focus. Key releases that happen
+    // while another window has focus never arrive.
+    virtual void onFocusLost(StateContext& /*ctx*/) {}
 
     // Called once per fixed timestep (1 / TickRateHz seconds).
     virtual void onTick(StateContext& /*ctx*/, double /*deltaSeconds*/) {}

@@ -16,6 +16,7 @@
 
 #include "AppState.h"
 #include "GameState.h"
+#include "KeyBindings.h"
 
 namespace tetris {
 
@@ -24,10 +25,13 @@ class Game;
 class StateMachine final : public StateContext {
 public:
     // Starts in `initial` and keeps game.getState() in step with it.
+    // Uses the default key layout from README.md.
     explicit StateMachine(Game& game, GameState initial = GameState::Menu);
 
     // Called by the main loop.
     void handleKeyDown(int keycode);
+    void handleKeyUp(int keycode);
+    void handleFocusLost();
     void tick(double deltaSeconds);
 
     GameState currentState() const;
@@ -36,6 +40,7 @@ public:
 
     // StateContext
     Game& game() override;
+    const KeyBindings& keyBindings() const override;
     void requestState(GameState next) override;
     void requestQuit() override;
 
@@ -44,6 +49,7 @@ private:
     void applyPendingTransition();
 
     Game& game_;
+    KeyBindings keyBindings_ = KeyBindings::defaults();
     std::unique_ptr<AppState> current_;
     std::optional<GameState> pending_;
     bool quit_ = false;

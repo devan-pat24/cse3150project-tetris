@@ -15,7 +15,9 @@ This is a code repository of our final project for the CSE3150: C++ Essentials. 
 | C | Hold piece |
 | P or Esc | Pause / resume |
 
-The same list is shown on the main menu (`Controls` in `src/Renderer.cpp`). If a key binding changes in the input code, update both.
+The same list is shown on the main menu (`Controls` in `src/Renderer.cpp`). If a key binding changes in the input code (`KeyBindings::defaults()` in `KeyBindings.cpp`), update both.
+
+Holding ← or → moves once, waits 0.17 s, then slides one cell every 0.05 s (DAS/ARR). Holding ↓ soft-drops one row every 0.05 s. Switching to another window pauses the game. The timings are in `InputTiming` in `include/InputHandler.h`.
 
 The `render_preview` development tool uses its own simpler keys: **2** to play, **3** to pause, **1** / **4** to jump to the menu / game-over screen, **R** to reset and **Esc** to quit. Movement, rotation, drops and hold use the keys above, except that X does nothing and holding an arrow moves only one cell.
 
@@ -67,11 +69,13 @@ This runs `build_check`, which initialises Allegro and every addon we use and li
 | Target | What it contains | Who adds files to it |
 |---|---|---|
 | `tetris_core` | Game rules: `Game.cpp` and the files behind it. No window, input or audio code, so it can be unit tested. | Person A |
-| `tetris` | The game: `main.cpp`, loop, input, audio, rendering. Built only once `main.cpp` exists. | Person B and C |
+| `tetris_states` | The app state machine (State pattern: `AppStates.cpp`, `StateMachine.cpp`) and input (Command pattern and DAS/ARR timing: `KeyBindings.cpp`, `InputHandler.cpp`). No window code. | Person C |
+| `tetris` | The game: `main.cpp` and `App.cpp` (Allegro setup and the fixed-timestep main loop), linked with the libraries above. | Person C |
 | `build_check` | Toolchain check in `tools/build_check.cpp`. Not part of the game. | Person C |
 | `tetris_render` | Rendering and UI: `Renderer` (window, fonts, screens), board/sidebar drawing, line-clear effects. Code in `src/`. | Person B |
 | `render_preview` | Person B's harness in `tools/render_preview.cpp`: opens the window and draws a real `Game` before `main.cpp` exists. Keys 1-4 switch screens, arrows/Z/Space/C play, R resets. | Person B |
 | `game_tests`, `render_tests` | Headless unit tests for the game rules and the renderer's line-clear detection. Run with `ctest`. | Person A, B |
+| `state_machine_tests`, `input_tests` | Headless unit tests for the screen transitions, key bindings and held-key timing. Run with `ctest`. | Person C |
 
 To add a source file, list it in the matching target in `CMakeLists.txt`. Put fonts, sounds and images in `assets/`; the build copies that folder next to the executable.
 

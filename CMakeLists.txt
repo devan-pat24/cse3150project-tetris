@@ -70,12 +70,15 @@ target_link_libraries(tetris_render
 )
 
 # ---------------------------------------------------------------------------
-# tetris_states: the app state machine (Person C, State pattern). No window
-# or event-loop code, so it is tested by state_machine_tests.
+# tetris_states: the app state machine (State pattern) and input handling
+# (Command pattern, DAS/ARR) from Person C. No window or event-loop code,
+# so it is tested by state_machine_tests and input_tests.
 # ---------------------------------------------------------------------------
 add_library(tetris_states STATIC
     AppStates.cpp
     StateMachine.cpp
+    KeyBindings.cpp
+    InputHandler.cpp
 )
 target_link_libraries(tetris_states
     PUBLIC  tetris_core
@@ -160,3 +163,9 @@ add_executable(state_machine_tests tests/state_machine_tests.cpp)
 target_link_libraries(state_machine_tests PRIVATE tetris_states tetris_warnings)
 target_compile_definitions(state_machine_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
 add_test(NAME state_machine_tests COMMAND state_machine_tests)
+
+# Person C: key bindings and held-key timing (DAS/ARR), without a window.
+add_executable(input_tests tests/input_tests.cpp)
+target_link_libraries(input_tests PRIVATE tetris_states tetris_warnings)
+target_compile_definitions(input_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+add_test(NAME input_tests COMMAND input_tests)

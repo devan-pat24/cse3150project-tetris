@@ -66,6 +66,15 @@ void App::run() {
                 redraw = true;
                 break;
 
+            case ALLEGRO_EVENT_KEY_UP:
+                machine_.handleKeyUp(event.keyboard.keycode);
+                break;
+
+            case ALLEGRO_EVENT_DISPLAY_SWITCH_OUT:
+                machine_.handleFocusLost();
+                redraw = true;
+                break;
+
             case ALLEGRO_EVENT_DISPLAY_CLOSE:
                 machine_.requestQuit();
                 break;

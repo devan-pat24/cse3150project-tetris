@@ -22,6 +22,16 @@ void StateMachine::handleKeyDown(int keycode) {
     applyPendingTransition();
 }
 
+void StateMachine::handleKeyUp(int keycode) {
+    current_->onKeyUp(*this, keycode);
+    applyPendingTransition();
+}
+
+void StateMachine::handleFocusLost() {
+    current_->onFocusLost(*this);
+    applyPendingTransition();
+}
+
 void StateMachine::tick(double deltaSeconds) {
     current_->onTick(*this, deltaSeconds);
     applyPendingTransition();
@@ -41,6 +51,10 @@ bool StateMachine::quitRequested() const {
 
 Game& StateMachine::game() {
     return game_;
+}
+
+const KeyBindings& StateMachine::keyBindings() const {
+    return keyBindings_;
 }
 
 void StateMachine::requestState(GameState next) {

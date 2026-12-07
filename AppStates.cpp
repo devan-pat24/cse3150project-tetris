@@ -50,13 +50,26 @@ void PlayingState::onKeyDown(StateContext& ctx, int keycode) {
         ctx.requestState(GameState::Paused);
         return;
     }
-    // Step 2 sends movement keys to the game here. A hard drop can end the
-    // game, so check straight away rather than waiting for the next tick.
+    input_.keyDown(keycode, ctx.keyBindings(), ctx.game());
+    // A hard drop can end the game, so check straight away rather than
+    // waiting for the next tick.
     checkGameOver(ctx);
 }
 
+void PlayingState::onKeyUp(StateContext& /*ctx*/, int keycode) {
+    input_.keyUp(keycode);
+}
+
+void PlayingState::onFocusLost(StateContext& ctx) {
+    // Releases of keys held now would go to the other window and never
+    // reach us, so pause instead of letting a piece slide on its own.
+    ctx.requestState(GameState::Paused);
+}
+
 void PlayingState::onTick(StateContext& ctx, double deltaSeconds) {
-    ctx.game().tick(deltaSeconds);
+    Game& game = ctx.game();
+    input_.update(deltaSeconds, game); // held-key repeats first, then gravity
+    game.tick(deltaSeconds);
     checkGameOver(ctx);
 }
 
