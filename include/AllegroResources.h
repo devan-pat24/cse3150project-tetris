@@ -28,10 +28,21 @@ struct PathCloser {
     void operator()(ALLEGRO_PATH* p) const { al_destroy_path(p); }
 };
 
+// Added by Person C for the main loop (App).
+struct TimerCloser {
+    void operator()(ALLEGRO_TIMER* t) const { al_destroy_timer(t); }
+};
+
+struct EventQueueCloser {
+    void operator()(ALLEGRO_EVENT_QUEUE* q) const { al_destroy_event_queue(q); }
+};
+
 using DisplayPtr = std::unique_ptr<ALLEGRO_DISPLAY, DisplayCloser>;
 using FontPtr = std::unique_ptr<ALLEGRO_FONT, FontCloser>;
 using BitmapPtr = std::unique_ptr<ALLEGRO_BITMAP, BitmapCloser>;
 using PathPtr = std::unique_ptr<ALLEGRO_PATH, PathCloser>;
+using TimerPtr = std::unique_ptr<ALLEGRO_TIMER, TimerCloser>;
+using EventQueuePtr = std::unique_ptr<ALLEGRO_EVENT_QUEUE, EventQueueCloser>;
 
 } // namespace tetris
 

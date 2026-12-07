@@ -70,16 +70,30 @@ target_link_libraries(tetris_render
 )
 
 # ---------------------------------------------------------------------------
+# tetris_states: the app state machine (Person C, State pattern). No window
+# or event-loop code, so it is tested by state_machine_tests.
+# ---------------------------------------------------------------------------
+add_library(tetris_states STATIC
+    AppStates.cpp
+    StateMachine.cpp
+)
+target_link_libraries(tetris_states
+    PUBLIC  tetris_core
+    PRIVATE tetris_warnings
+)
+
+# ---------------------------------------------------------------------------
 # tetris: the game itself (loop, input, audio).
 # Built once main.cpp exists. Add C's .cpp files to TETRIS_APP_SOURCES.
 # ---------------------------------------------------------------------------
 set(TETRIS_APP_SOURCES
     main.cpp
+    App.cpp
 )
 
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
     add_executable(tetris ${TETRIS_APP_SOURCES})
-    target_link_libraries(tetris PRIVATE tetris_render tetris_warnings)
+    target_link_libraries(tetris PRIVATE tetris_states tetris_render tetris_warnings)
 
     # Copy assets/ (fonts, sounds, images) next to the executable so the game
     # can load them with relative paths.
@@ -140,3 +154,9 @@ target_link_libraries(render_tests PRIVATE tetris_core tetris_warnings)
 target_compile_definitions(render_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
 add_test(NAME render_tests COMMAND render_tests)
 add_test(NAME game_tests COMMAND game_tests)
+
+# Person C: every state transition, without opening a window.
+add_executable(state_machine_tests tests/state_machine_tests.cpp)
+target_link_libraries(state_machine_tests PRIVATE tetris_states tetris_warnings)
+target_compile_definitions(state_machine_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+add_test(NAME state_machine_tests COMMAND state_machine_tests)

@@ -1,0 +1,87 @@
+// App.cpp
+//
+// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 1: main loop
+// and state machine). Reviewed by the team.
+
+#include "App.h"
+
+#include <stdexcept>
+#include <string>
+
+#include <allegro5/allegro.h>
+
+#include "Constants.h"
+
+namespace tetris {
+
+namespace {
+
+// Length of one fixed timestep, in seconds.
+constexpr double TickSeconds = 1.0 / TickRateHz;
+
+void require(bool ok, const char* what) {
+    if (!ok) {
+        throw std::runtime_error(std::string("Could not initialise ") + what);
+    }
+}
+
+} // namespace
+
+App::AllegroSystem::AllegroSystem() {
+    require(al_init(), "Allegro");
+    require(al_install_keyboard(), "the keyboard");
+}
+
+App::App() : machine_(game_) {
+    // The timer fires TickRateHz times a second; each firing is one tick.
+    timer_.reset(al_create_timer(TickSeconds));
+    require(timer_ != nullptr, "the timer");
+
+    queue_.reset(al_create_event_queue());
+    require(queue_ != nullptr, "the event queue");
+
+    al_register_event_source(queue_.get(), al_get_display_event_source(renderer_.display()));
+    al_register_event_source(queue_.get(), al_get_keyboard_event_source());
+    al_register_event_source(queue_.get(), al_get_timer_event_source(timer_.get()));
+}
+
+void App::run() {
+    bool redraw = true;
+    al_start_timer(timer_.get());
+
+    while (!machine_.quitRequested()) {
+        ALLEGRO_EVENT event;
+        al_wait_for_event(queue_.get(), &event);
+
+        switch (event.type) {
+            case ALLEGRO_EVENT_TIMER:
+                // One fixed step of game time per timer event, however fast
+                // or slow drawing is.
+                machine_.tick(TickSeconds);
+                redraw = true;
+                break;
+
+            case ALLEGRO_EVENT_KEY_DOWN:
+                machine_.handleKeyDown(event.keyboard.keycode);
+                redraw = true;
+                break;
+
+            case ALLEGRO_EVENT_DISPLAY_CLOSE:
+                machine_.requestQuit();
+                break;
+
+            default:
+                break;
+        }
+
+        // Draw only once the queue is empty. If the computer falls behind,
+        // pending ticks are processed first and frames are skipped, so the
+        // game keeps real-time speed instead of slowing down.
+        if (redraw && al_is_event_queue_empty(queue_.get())) {
+            renderer_.draw(game_); // also flips the display
+            redraw = false;
+        }
+    }
+}
+
+} // namespace tetris
