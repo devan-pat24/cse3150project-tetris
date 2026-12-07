@@ -10,8 +10,8 @@
 //   - Everyone else can build/link against this header with a stub .cpp
 //     before A's real implementation lands.
 //
-// AI-ASSISTANCE NOTE: Drafted with AI assistance per professor's approval, for
-// boilerplate constants/enums only. Reviewed and adopted by the team.
+// AI-ASSISTANCE NOTE: Original shared header drafted with AI assistance.
+// Person A additions were also AI-assisted; see AI_USAGE_A.md.
 
 #ifndef TETRIS_GAME_H
 #define TETRIS_GAME_H
@@ -19,6 +19,7 @@
 #include <array>
 #include <vector>
 #include <optional>
+#include <random>
 
 #include "Constants.h"
 #include "GameState.h"
@@ -102,6 +103,21 @@ public:
     bool isGameOver() const;
 
 private:
+    friend struct GameTestAccess;
+
+    bool canPlay() const;
+    bool canPlace(const ActivePiece& piece) const;
+    bool isGrounded() const;
+    bool tryMove(int dx, int dy);
+    void rotate(int direction);
+    void resetLockAfterMove();
+    void fillQueue();
+    void spawnNext();
+    void spawnPiece(PieceType type);
+    void lockPiece();
+    int clearLines();
+    double gravityInterval() const;
+
     GameState state_ = GameState::Menu;
 
     BoardGrid grid_{};
@@ -116,6 +132,10 @@ private:
     bool gameOver_ = false;
 
     double gravityAccumulator_ = 0.0;
+    double lockAccumulator_ = 0.0;
+    int lockResets_ = 0;
+    std::vector<PieceType> bag_;
+    std::mt19937 randomEngine_{std::random_device{}()};
 };
 
 } // namespace tetris
