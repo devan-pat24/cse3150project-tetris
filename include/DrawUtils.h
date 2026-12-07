@@ -1,8 +1,6 @@
 // DrawUtils.h
 // Person B: small drawing helpers shared by Renderer and the effects:
 // color math, board-to-pixel conversion and the beveled block style.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #ifndef TETRIS_DRAW_UTILS_H
 #define TETRIS_DRAW_UTILS_H

@@ -3,8 +3,6 @@
 // floating text). Renderer keeps them as std::unique_ptr<Effect> in one
 // vector, updates them each frame and drops the finished ones, without
 // knowing which kind each one is.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #ifndef TETRIS_EFFECTS_H
 #define TETRIS_EFFECTS_H

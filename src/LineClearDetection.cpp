@@ -1,7 +1,5 @@
 // LineClearDetection.cpp
 // Person B: see LineClearDetection.h.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #include "LineClearDetection.h"
 

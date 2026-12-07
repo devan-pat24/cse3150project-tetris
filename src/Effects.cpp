@@ -1,7 +1,5 @@
 // Effects.cpp
 // Person B: see Effects.h.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #include "Effects.h"
 

@@ -1,8 +1,6 @@
 // render_tests.cpp
 // Person B: tests for the renderer logic that needs no window
 // (LineClearDetection). Run with: ctest --test-dir build -R render_tests
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #include <iostream>
 #include <stdexcept>

@@ -1,7 +1,5 @@
 // DrawUtils.cpp
 // Person B: see DrawUtils.h.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #include "DrawUtils.h"
 

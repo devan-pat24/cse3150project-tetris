@@ -10,8 +10,6 @@
 // Screen layout (540 x 640 window):
 //   x 0..320    playfield, 10 x 20 cells of 32px
 //   x 320..540  sidebar: HOLD box, NEXT queue (5), SCORE / LEVEL / LINES
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #include "Renderer.h"
 

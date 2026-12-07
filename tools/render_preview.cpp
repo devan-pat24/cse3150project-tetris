@@ -9,8 +9,6 @@
 //   R reset   Esc quit
 //
 // Run:  ./build/render_preview
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance as a development tool only.
 
 #include <cstdio>
 #include <exception>

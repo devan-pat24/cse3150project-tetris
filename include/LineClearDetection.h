@@ -8,8 +8,6 @@
 // was, so re-locking it on the old grid shows which rows were full.
 //
 // No drawing here, so tests/render_tests.cpp can check it without a window.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #ifndef TETRIS_LINE_CLEAR_DETECTION_H
 #define TETRIS_LINE_CLEAR_DETECTION_H

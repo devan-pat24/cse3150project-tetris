@@ -7,8 +7,6 @@
 //   - optionally pass the saved high scores to setHighScores()
 // Everything else (RAII resource wrappers, screens, board drawing, effects)
 // lives behind this interface and can change without touching C's code.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance at Person B's request.
 
 #ifndef TETRIS_RENDERER_H
 #define TETRIS_RENDERER_H
