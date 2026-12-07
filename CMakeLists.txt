@@ -118,4 +118,7 @@ add_test(NAME build_check COMMAND build_check)
 
 add_executable(game_tests tests/game_tests.cpp)
 target_link_libraries(game_tests PRIVATE tetris_core tetris_warnings)
+# Headless test: on macOS allegro.h renames main() for allegro_main unless
+# told not to, and this target does not link allegro_main.
+target_compile_definitions(game_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
 add_test(NAME game_tests COMMAND game_tests)
