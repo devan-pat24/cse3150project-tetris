@@ -2,6 +2,23 @@
 
 This is a code repository of our final project for the CSE3150: C++ Essentials. In this project, we are recreating the hit classic game, Tetris, using the C++ library allegro.
 
+## Controls
+
+| Key | Action |
+|---|---|
+| Enter | Start a game (menu) / play again (game over) |
+| ← / → | Move left / right (hold to slide) |
+| ↑ or X | Rotate clockwise |
+| Z | Rotate counter-clockwise |
+| ↓ | Soft drop |
+| Space | Hard drop |
+| C | Hold piece |
+| P or Esc | Pause / resume |
+
+The same list is shown on the main menu (`Controls` in `src/Renderer.cpp`). If a key binding changes in the input code, update both.
+
+The `render_preview` development tool uses its own simpler keys: **2** to play, **3** to pause, **1** / **4** to jump to the menu / game-over screen, **R** to reset and **Esc** to quit. Movement, rotation, drops and hold use the keys above, except that X does nothing and holding an arrow moves only one cell.
+
 ## Building
 
 The project uses CMake (3.16 or newer), a C++17 compiler and Allegro 5. Allegro is found through `pkg-config`.
