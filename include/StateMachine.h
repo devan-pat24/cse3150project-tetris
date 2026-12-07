@@ -13,10 +13,12 @@
 
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "AppState.h"
 #include "GameState.h"
 #include "KeyBindings.h"
+#include "StateObserver.h"
 
 namespace tetris {
 
@@ -38,6 +40,11 @@ public:
     const AppState& current() const;
     bool quitRequested() const;
 
+    // Observer pattern: `observer` is told about every state change from
+    // now on. Not owned: it must outlive this machine or be removed first.
+    void addObserver(StateObserver& observer);
+    void removeObserver(StateObserver& observer);
+
     // StateContext
     Game& game() override;
     const KeyBindings& keyBindings() const override;
@@ -53,6 +60,7 @@ private:
     std::unique_ptr<AppState> current_;
     std::optional<GameState> pending_;
     bool quit_ = false;
+    std::vector<StateObserver*> observers_; // non-owning
 };
 
 } // namespace tetris

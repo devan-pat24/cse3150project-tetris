@@ -5,6 +5,7 @@
 
 #include "App.h"
 
+#include <cstdio>
 #include <stdexcept>
 #include <string>
 
@@ -19,15 +20,35 @@ namespace {
 // Length of one fixed timestep, in seconds.
 constexpr double TickSeconds = 1.0 / TickRateHz;
 
+const char* const HighScoreFileName = "highscores.txt";
+
 void require(bool ok, const char* what) {
     if (!ok) {
         throw std::runtime_error(std::string("Could not initialise ") + what);
     }
 }
 
+// Where the high-score file lives: the per-user data folder Allegro picks
+// for this app (on Windows %APPDATA%\CSE3150\Tetris). That folder is always
+// writable and keeps the file out of the git repository. Falls back to the
+// current folder if Allegro can't provide one.
+std::string highScoreFilePath() {
+    const PathPtr dir(al_get_standard_path(ALLEGRO_USER_DATA_PATH));
+    if (!dir) {
+        return HighScoreFileName;
+    }
+    al_make_directory(al_path_cstr(dir.get(), ALLEGRO_NATIVE_PATH_SEP));
+    al_set_path_filename(dir.get(), HighScoreFileName);
+    return al_path_cstr(dir.get(), ALLEGRO_NATIVE_PATH_SEP);
+}
+
 } // namespace
 
 App::AllegroSystem::AllegroSystem() {
+    // Names the per-user data folder (see highScoreFilePath).
+    al_set_org_name("CSE3150");
+    al_set_app_name("Tetris");
+
     require(al_init(), "Allegro");
     require(al_install_keyboard(), "the keyboard");
 }
@@ -43,6 +64,28 @@ App::App() : machine_(game_) {
     al_register_event_source(queue_.get(), al_get_display_event_source(renderer_.display()));
     al_register_event_source(queue_.get(), al_get_keyboard_event_source());
     al_register_event_source(queue_.get(), al_get_timer_event_source(timer_.get()));
+
+    // High scores: a missing file just means nobody has played yet.
+    highScorePath_ = highScoreFilePath();
+    loadHighScores(highScorePath_, highScores_);
+    renderer_.setHighScores(highScores_.scores());
+    std::printf("High scores file: %s\n", highScorePath_.c_str());
+
+    machine_.addObserver(*this);
+}
+
+void App::onStateChanged(GameState /*from*/, GameState to) {
+    if (to != GameState::GameOver) {
+        return;
+    }
+    if (!highScores_.add(game_.getScore())) {
+        return; // didn't make the table: nothing to save
+    }
+    if (!saveHighScores(highScorePath_, highScores_)) {
+        std::fprintf(stderr, "Warning: could not save high scores to %s\n",
+                     highScorePath_.c_str());
+    }
+    renderer_.setHighScores(highScores_.scores());
 }
 
 void App::run() {

@@ -7,11 +7,14 @@
 // and state machine). Reviewed by the team.
 
 #include <cstdio>
+#include <utility>
+#include <vector>
 
 #include <allegro5/keycodes.h>
 
 #include "Game.h"
 #include "StateMachine.h"
+#include "StateObserver.h"
 
 using tetris::Game;
 using tetris::GameState;
@@ -157,6 +160,83 @@ void requestQuitStopsTheLoop() {
     CHECK(m.quitRequested());
 }
 
+// ---------------------------------------------------------------------------
+// Observer pattern
+// ---------------------------------------------------------------------------
+
+using Change = std::pair<GameState, GameState>;
+
+class RecordingObserver final : public tetris::StateObserver {
+public:
+    std::vector<Change> changes;
+    void onStateChanged(GameState from, GameState to) override {
+        changes.emplace_back(from, to);
+    }
+};
+
+void observerSeesEveryChange() {
+    Game game;
+    StateMachine m(game);
+    RecordingObserver observer;
+    m.addObserver(observer);
+
+    m.handleKeyDown(ALLEGRO_KEY_ENTER);
+    m.handleKeyDown(ALLEGRO_KEY_P);
+    m.handleKeyDown(ALLEGRO_KEY_P);
+    CHECK(topOut(game));
+    m.tick(Tick);
+
+    const std::vector<Change> expected = {
+        {GameState::Menu, GameState::Playing},
+        {GameState::Playing, GameState::Paused},
+        {GameState::Paused, GameState::Playing},
+        {GameState::Playing, GameState::GameOver},
+    };
+    CHECK(observer.changes == expected);
+}
+
+void gameOverIsReportedOnce() {
+    Game game;
+    StateMachine m(game);
+    RecordingObserver observer;
+    m.addObserver(observer);
+
+    m.handleKeyDown(ALLEGRO_KEY_ENTER);
+    CHECK(topOut(game));
+    for (int i = 0; i < 10; ++i) {
+        m.tick(Tick);                    // still game over every tick
+    }
+    m.handleKeyDown(ALLEGRO_KEY_SPACE);  // ignored on the game-over screen
+
+    int gameOvers = 0;
+    for (const Change& c : observer.changes) {
+        if (c.second == GameState::GameOver) {
+            ++gameOvers;
+        }
+    }
+    CHECK(gameOvers == 1); // so a score is saved exactly once per game
+}
+
+void addingTwiceNotifiesOnce() {
+    Game game;
+    StateMachine m(game);
+    RecordingObserver observer;
+    m.addObserver(observer);
+    m.addObserver(observer);
+    m.handleKeyDown(ALLEGRO_KEY_ENTER);
+    CHECK(observer.changes.size() == 1);
+}
+
+void removedObserverHearsNothing() {
+    Game game;
+    StateMachine m(game);
+    RecordingObserver observer;
+    m.addObserver(observer);
+    m.removeObserver(observer);
+    m.handleKeyDown(ALLEGRO_KEY_ENTER);
+    CHECK(observer.changes.empty());
+}
+
 } // namespace
 
 int main(int /*argc*/, char** /*argv*/) {
@@ -170,6 +250,10 @@ int main(int /*argc*/, char** /*argv*/) {
     topOutIsNoticedOnTheNextKey();
     gameOverEnterPlaysAgain();
     requestQuitStopsTheLoop();
+    observerSeesEveryChange();
+    gameOverIsReportedOnce();
+    addingTwiceNotifiesOnce();
+    removedObserverHearsNothing();
 
     if (failures == 0) {
         std::printf("All state machine tests passed.\n");

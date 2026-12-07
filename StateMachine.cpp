@@ -5,6 +5,8 @@
 
 #include "StateMachine.h"
 
+#include <algorithm>
+
 #include "AppStates.h"
 #include "Game.h"
 
@@ -49,6 +51,17 @@ bool StateMachine::quitRequested() const {
     return quit_;
 }
 
+void StateMachine::addObserver(StateObserver& observer) {
+    if (std::find(observers_.begin(), observers_.end(), &observer) == observers_.end()) {
+        observers_.push_back(&observer);
+    }
+}
+
+void StateMachine::removeObserver(StateObserver& observer) {
+    observers_.erase(std::remove(observers_.begin(), observers_.end(), &observer),
+                     observers_.end());
+}
+
 Game& StateMachine::game() {
     return game_;
 }
@@ -74,9 +87,17 @@ void StateMachine::applyPendingTransition() {
             continue; // already there
         }
         // The old state is destroyed here, after its handler has returned.
+        const GameState previous = current_->id();
         current_ = makeState(next);
         game_.setState(next);
         current_->onEnter(*this);
+
+        // Copy first: an observer may add or remove observers while being
+        // notified, which would invalidate a loop over observers_ itself.
+        const std::vector<StateObserver*> toNotify = observers_;
+        for (StateObserver* observer : toNotify) {
+            observer->onStateChanged(previous, next);
+        }
     }
 }
 

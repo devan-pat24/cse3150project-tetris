@@ -9,14 +9,20 @@
 #ifndef TETRIS_APP_H
 #define TETRIS_APP_H
 
+#include <string>
+
 #include "AllegroResources.h"
 #include "Game.h"
+#include "HighScores.h"
 #include "Renderer.h"
 #include "StateMachine.h"
+#include "StateObserver.h"
 
 namespace tetris {
 
-class App {
+// App observes its own state machine (Observer pattern) to record the
+// final score whenever a game ends.
+class App final : public StateObserver {
 public:
     // Initialises Allegro and creates the window. Throws std::runtime_error
     // if anything fails; resources created so far are freed automatically.
@@ -28,6 +34,10 @@ public:
 
     // Runs until the window is closed or a state asks to quit.
     void run();
+
+    // StateObserver: on GameOver, records the score, saves the file and
+    // hands the new list to the renderer.
+    void onStateChanged(GameState from, GameState to) override;
 
 private:
     // Calls al_init() and installs the keyboard. It is the first member, so
@@ -43,6 +53,9 @@ private:
     EventQueuePtr queue_;
     Game game_;
     StateMachine machine_; // must come after game_: it holds a reference to it
+
+    std::string highScorePath_;
+    HighScoreTable highScores_;
 };
 
 } // namespace tetris

@@ -70,15 +70,17 @@ target_link_libraries(tetris_render
 )
 
 # ---------------------------------------------------------------------------
-# tetris_states: the app state machine (State pattern) and input handling
-# (Command pattern, DAS/ARR) from Person C. No window or event-loop code,
-# so it is tested by state_machine_tests and input_tests.
+# tetris_states: Person C's logic with no window or event-loop code: the
+# app state machine (State and Observer patterns), input handling (Command
+# pattern, DAS/ARR) and the high-score table. Tested by
+# state_machine_tests, input_tests and high_score_tests.
 # ---------------------------------------------------------------------------
 add_library(tetris_states STATIC
     AppStates.cpp
     StateMachine.cpp
     KeyBindings.cpp
     InputHandler.cpp
+    HighScores.cpp
 )
 target_link_libraries(tetris_states
     PUBLIC  tetris_core
@@ -169,3 +171,8 @@ add_executable(input_tests tests/input_tests.cpp)
 target_link_libraries(input_tests PRIVATE tetris_states tetris_warnings)
 target_compile_definitions(input_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
 add_test(NAME input_tests COMMAND input_tests)
+
+# Person C: high-score table, its stream operators and file saving.
+add_executable(high_score_tests tests/high_score_tests.cpp)
+target_link_libraries(high_score_tests PRIVATE tetris_states tetris_warnings)
+add_test(NAME high_score_tests COMMAND high_score_tests)
