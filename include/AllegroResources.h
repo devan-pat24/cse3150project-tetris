@@ -24,9 +24,14 @@ struct BitmapCloser {
     void operator()(ALLEGRO_BITMAP* b) const { al_destroy_bitmap(b); }
 };
 
+struct PathCloser {
+    void operator()(ALLEGRO_PATH* p) const { al_destroy_path(p); }
+};
+
 using DisplayPtr = std::unique_ptr<ALLEGRO_DISPLAY, DisplayCloser>;
 using FontPtr = std::unique_ptr<ALLEGRO_FONT, FontCloser>;
 using BitmapPtr = std::unique_ptr<ALLEGRO_BITMAP, BitmapCloser>;
+using PathPtr = std::unique_ptr<ALLEGRO_PATH, PathCloser>;
 
 } // namespace tetris
 

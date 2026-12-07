@@ -60,6 +60,9 @@ target_link_libraries(tetris_core
 # ---------------------------------------------------------------------------
 add_library(tetris_render STATIC
     src/Renderer.cpp
+    src/DrawUtils.cpp
+    src/Effects.cpp
+    src/LineClearDetection.cpp
 )
 target_link_libraries(tetris_render
     PUBLIC  tetris_core PkgConfig::ALLEGRO
@@ -105,6 +108,14 @@ target_link_libraries(build_check PRIVATE tetris_core PkgConfig::ALLEGRO tetris_
 # ---------------------------------------------------------------------------
 add_executable(render_preview tools/render_preview.cpp)
 target_link_libraries(render_preview PRIVATE tetris_render tetris_warnings)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/assets)
+    add_custom_command(TARGET render_preview POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                ${CMAKE_CURRENT_SOURCE_DIR}/assets
+                $<TARGET_FILE_DIR:render_preview>/assets
+        COMMENT "Copying assets next to render_preview"
+    )
+endif()
 
 # ---------------------------------------------------------------------------
 # Tests (run with: ctest --test-dir build)
@@ -121,4 +132,11 @@ target_link_libraries(game_tests PRIVATE tetris_core tetris_warnings)
 # Headless test: on macOS allegro.h renames main() for allegro_main unless
 # told not to, and this target does not link allegro_main.
 target_compile_definitions(game_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+
+# Person B: renderer logic that needs no window (line-clear detection).
+add_executable(render_tests tests/render_tests.cpp src/LineClearDetection.cpp)
+target_include_directories(render_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(render_tests PRIVATE tetris_core tetris_warnings)
+target_compile_definitions(render_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+add_test(NAME render_tests COMMAND render_tests)
 add_test(NAME game_tests COMMAND game_tests)

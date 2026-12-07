@@ -58,6 +58,10 @@ int main(int /*argc*/, char** /*argv*/) {
             return 1;
         }
 
+        // Sample scores so the menu and game-over screens have something to
+        // show. The real list comes from Person C's high-score file.
+        renderer.setHighScores({12000, 8400, 5100, 2300, 900});
+
         tetris::Game game;
 
         // Event queue and timer are plain Allegro handles here; this tool is
