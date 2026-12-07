@@ -1,0 +1,33 @@
+// AllegroResources.h
+// Smart-pointer aliases that free each Allegro object automatically when
+// they go out of scope (std::unique_ptr with a custom deleter).
+
+#ifndef TETRIS_ALLEGRO_RESOURCES_H
+#define TETRIS_ALLEGRO_RESOURCES_H
+
+#include <memory>
+
+#include <allegro5/allegro.h>
+#include <allegro5/allegro_font.h>
+
+namespace tetris {
+
+struct DisplayCloser {
+    void operator()(ALLEGRO_DISPLAY* d) const { al_destroy_display(d); }
+};
+
+struct FontCloser {
+    void operator()(ALLEGRO_FONT* f) const { al_destroy_font(f); }
+};
+
+struct BitmapCloser {
+    void operator()(ALLEGRO_BITMAP* b) const { al_destroy_bitmap(b); }
+};
+
+using DisplayPtr = std::unique_ptr<ALLEGRO_DISPLAY, DisplayCloser>;
+using FontPtr = std::unique_ptr<ALLEGRO_FONT, FontCloser>;
+using BitmapPtr = std::unique_ptr<ALLEGRO_BITMAP, BitmapCloser>;
+
+} // namespace tetris
+
+#endif // TETRIS_ALLEGRO_RESOURCES_H

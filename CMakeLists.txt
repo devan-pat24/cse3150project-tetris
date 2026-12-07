@@ -55,8 +55,20 @@ target_link_libraries(tetris_core
 )
 
 # ---------------------------------------------------------------------------
-# tetris: the game itself (loop, input, audio, rendering).
-# Built once main.cpp exists. Add B's and C's .cpp files to TETRIS_APP_SOURCES.
+# tetris_render: rendering and UI (Person B). Everything that draws.
+# Add B's new .cpp files to this list.
+# ---------------------------------------------------------------------------
+add_library(tetris_render STATIC
+    src/Renderer.cpp
+)
+target_link_libraries(tetris_render
+    PUBLIC  tetris_core PkgConfig::ALLEGRO
+    PRIVATE tetris_warnings
+)
+
+# ---------------------------------------------------------------------------
+# tetris: the game itself (loop, input, audio).
+# Built once main.cpp exists. Add C's .cpp files to TETRIS_APP_SOURCES.
 # ---------------------------------------------------------------------------
 set(TETRIS_APP_SOURCES
     main.cpp
@@ -64,7 +76,7 @@ set(TETRIS_APP_SOURCES
 
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
     add_executable(tetris ${TETRIS_APP_SOURCES})
-    target_link_libraries(tetris PRIVATE tetris_core PkgConfig::ALLEGRO tetris_warnings)
+    target_link_libraries(tetris PRIVATE tetris_render tetris_warnings)
 
     # Copy assets/ (fonts, sounds, images) next to the executable so the game
     # can load them with relative paths.
@@ -86,6 +98,13 @@ endif()
 # ---------------------------------------------------------------------------
 add_executable(build_check tools/build_check.cpp)
 target_link_libraries(build_check PRIVATE tetris_core PkgConfig::ALLEGRO tetris_warnings)
+
+# ---------------------------------------------------------------------------
+# render_preview: Person B's harness. Opens the window and draws the stub
+# Game so rendering can be checked before main.cpp exists.
+# ---------------------------------------------------------------------------
+add_executable(render_preview tools/render_preview.cpp)
+target_link_libraries(render_preview PRIVATE tetris_render tetris_warnings)
 
 # ---------------------------------------------------------------------------
 # Tests (run with: ctest --test-dir build)
