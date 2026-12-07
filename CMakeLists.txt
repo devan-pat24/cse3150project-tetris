@@ -55,8 +55,23 @@ target_link_libraries(tetris_core
 )
 
 # ---------------------------------------------------------------------------
-# tetris: the game itself (loop, input, audio, rendering).
-# Built once main.cpp exists. Add B's and C's .cpp files to TETRIS_APP_SOURCES.
+# tetris_render: rendering and UI (Person B). Everything that draws.
+# Add B's new .cpp files to this list.
+# ---------------------------------------------------------------------------
+add_library(tetris_render STATIC
+    src/Renderer.cpp
+    src/DrawUtils.cpp
+    src/Effects.cpp
+    src/LineClearDetection.cpp
+)
+target_link_libraries(tetris_render
+    PUBLIC  tetris_core PkgConfig::ALLEGRO
+    PRIVATE tetris_warnings
+)
+
+# ---------------------------------------------------------------------------
+# tetris: the game itself (loop, input, audio).
+# Built once main.cpp exists. Add C's .cpp files to TETRIS_APP_SOURCES.
 # ---------------------------------------------------------------------------
 set(TETRIS_APP_SOURCES
     main.cpp
@@ -64,7 +79,7 @@ set(TETRIS_APP_SOURCES
 
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
     add_executable(tetris ${TETRIS_APP_SOURCES})
-    target_link_libraries(tetris PRIVATE tetris_core PkgConfig::ALLEGRO tetris_warnings)
+    target_link_libraries(tetris PRIVATE tetris_render tetris_warnings)
 
     # Copy assets/ (fonts, sounds, images) next to the executable so the game
     # can load them with relative paths.
@@ -88,6 +103,21 @@ add_executable(build_check tools/build_check.cpp)
 target_link_libraries(build_check PRIVATE tetris_core PkgConfig::ALLEGRO tetris_warnings)
 
 # ---------------------------------------------------------------------------
+# render_preview: Person B's harness. Opens the window and draws the stub
+# Game so rendering can be checked before main.cpp exists.
+# ---------------------------------------------------------------------------
+add_executable(render_preview tools/render_preview.cpp)
+target_link_libraries(render_preview PRIVATE tetris_render tetris_warnings)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/assets)
+    add_custom_command(TARGET render_preview POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                ${CMAKE_CURRENT_SOURCE_DIR}/assets
+                $<TARGET_FILE_DIR:render_preview>/assets
+        COMMENT "Copying assets next to render_preview"
+    )
+endif()
+
+# ---------------------------------------------------------------------------
 # Tests (run with: ctest --test-dir build)
 # Person A: put unit tests in tests/ and add them here, for example:
 #   add_executable(game_tests tests/game_tests.cpp)
@@ -99,4 +129,14 @@ add_test(NAME build_check COMMAND build_check)
 
 add_executable(game_tests tests/game_tests.cpp)
 target_link_libraries(game_tests PRIVATE tetris_core tetris_warnings)
+# Headless test: on macOS allegro.h renames main() for allegro_main unless
+# told not to, and this target does not link allegro_main.
+target_compile_definitions(game_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+
+# Person B: renderer logic that needs no window (line-clear detection).
+add_executable(render_tests tests/render_tests.cpp src/LineClearDetection.cpp)
+target_include_directories(render_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(render_tests PRIVATE tetris_core tetris_warnings)
+target_compile_definitions(render_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+add_test(NAME render_tests COMMAND render_tests)
 add_test(NAME game_tests COMMAND game_tests)
