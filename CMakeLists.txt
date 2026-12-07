@@ -48,7 +48,7 @@ add_library(tetris_core STATIC
     Game.cpp
     Tetromino.cpp
 )
-target_include_directories(tetris_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(tetris_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(tetris_core
     PUBLIC  PkgConfig::ALLEGRO_CORE
     PRIVATE tetris_warnings

@@ -49,7 +49,7 @@ const RotationShape& getShape(PieceType type, int rotationState) {
         {{{0,0}, {1,0}, {1,1}, {1,2}}}
     }};
 
-    if (rotationState < 0 || rotationState >= kRotationStates) {
+    if (rotationState < 0 || rotationState >= RotationStates) {
         throw std::out_of_range("Invalid rotation state");
     }
     switch (type) {

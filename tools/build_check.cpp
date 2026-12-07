@@ -36,7 +36,9 @@ void check(const char* what, bool ok, bool required = true) {
 
 } // namespace
 
-int main() {
+// main must take (argc, argv): on macOS Allegro renames main to an extern "C"
+// _al_mangled_main(int, char**), and a parameterless main() would not match it.
+int main(int /*argc*/, char** /*argv*/) {
     const std::uint32_t v = al_get_allegro_version();
     std::printf("Allegro %u.%u.%u\n",
                 static_cast<unsigned>(v >> 24),

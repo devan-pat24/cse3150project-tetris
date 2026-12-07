@@ -20,7 +20,7 @@ Grid rows 0 and 1 are hidden; rows 2 through 21 are visible. `getGrid()` contain
 only locked cells. Use `getShape(piece.type, piece.rotationState)` to obtain
 four offsets from `piece.position`; for ghost rendering use the same shape and
 `getGhostPosition()` as the origin. Skip cells in the hidden rows and subtract
-`kBoardHiddenRows` from board y before converting to pixels. Piece origins can
+`BoardHiddenRows` from board y before converting to pixels. Piece origins can
 be negative at a wall while all occupied cells are in bounds. Do not pass
 PieceType::Empty or PieceType::Count to getShape. For hold and queue previews,
 use rotation 0 and center the occupied cells in the preview panel. Queue front
@@ -33,7 +33,7 @@ build_check expects. To start or restart: `game.reset();` then
 `game.setState(GameState::Playing);`. `reset()` resets gameplay data but
 preserves the existing application state. All actions and tick are ignored
 unless the state is Playing and the game-over flag is false.
-Call tick with seconds, e.g. `game.tick(1.0 / kTickRateHz);` at 60 Hz.
+Call tick with seconds, e.g. `game.tick(1.0 / TickRateHz);` at 60 Hz.
 Pause/resume via setState; do not call reset to resume. A spawn collision sets
 both isGameOver() and GameState::GameOver. Observe state transitions even if
 Game sets GameOver inside a tick or action. No window, audio or input code is

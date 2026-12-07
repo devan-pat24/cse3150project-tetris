@@ -16,8 +16,8 @@ Game::Game() {
 Game::~Game() = default;
 
 void Game::reset() {
-    for (int y = 0; y < kBoardTotalHeight; y++) {
-        for (int x = 0; x < kBoardWidth; x++) {
+    for (int y = 0; y < BoardTotalHeight; y++) {
+        for (int x = 0; x < BoardWidth; x++) {
             grid_[y][x] = PieceType::Empty;
         }
     }
@@ -40,10 +40,10 @@ bool Game::canPlay() const {
 
 bool Game::canPlace(const ActivePiece& piece) const {
     const RotationShape& shape = getShape(piece.type, piece.rotationState);
-    for (int i = 0; i < kCellsPerPiece; i++) {
+    for (int i = 0; i < CellsPerPiece; i++) {
         int x = piece.position.x + shape[i].x;
         int y = piece.position.y + shape[i].y;
-        if (x < 0 || x >= kBoardWidth || y < 0 || y >= kBoardTotalHeight) {
+        if (x < 0 || x >= BoardWidth || y < 0 || y >= BoardTotalHeight) {
             return false;
         }
         if (grid_[y][x] != PieceType::Empty) {
@@ -96,7 +96,7 @@ void Game::moveRight() {
 void Game::rotate(int direction) {
     if (!canPlay()) return;
     int oldRotation = activePiece_.rotationState;
-    int newRotation = (oldRotation + direction + kRotationStates) % kRotationStates;
+    int newRotation = (oldRotation + direction + RotationStates) % RotationStates;
     KickTable kicks = getWallKicks(activePiece_.type, oldRotation, newRotation);
     bool wasGrounded = isGrounded();
 
@@ -140,7 +140,7 @@ void Game::hardDrop() {
 }
 
 void Game::fillQueue() {
-    while (nextQueue_.size() < static_cast<std::size_t>(kNextQueueSize)) {
+    while (nextQueue_.size() < static_cast<std::size_t>(NextQueueSize)) {
         if (bag_.empty()) {
             bag_.push_back(PieceType::I);
             bag_.push_back(PieceType::O);
@@ -171,7 +171,7 @@ void Game::spawnNext() {
 void Game::spawnPiece(PieceType type) {
     activePiece_.type = type;
     activePiece_.rotationState = 0;
-    activePiece_.position = GridPos{(kBoardWidth - 4) / 2, 0};
+    activePiece_.position = GridPos{(BoardWidth - 4) / 2, 0};
     gravityAccumulator_ = 0.0;
     lockAccumulator_ = 0.0;
     lockResets_ = 0;
@@ -199,10 +199,10 @@ void Game::hold() {
 
 int Game::clearLines() {
     int cleared = 0;
-    int y = kBoardTotalHeight - 1;
+    int y = BoardTotalHeight - 1;
     while (y >= 0) {
         bool full = true;
-        for (int x = 0; x < kBoardWidth; x++) {
+        for (int x = 0; x < BoardWidth; x++) {
             if (grid_[y][x] == PieceType::Empty) {
                 full = false;
             }
@@ -212,11 +212,11 @@ int Game::clearLines() {
             cleared++;
             // Shift every row above the completed row down one space.
             for (int row = y; row > 0; row--) {
-                for (int x = 0; x < kBoardWidth; x++) {
+                for (int x = 0; x < BoardWidth; x++) {
                     grid_[row][x] = grid_[row - 1][x];
                 }
             }
-            for (int x = 0; x < kBoardWidth; x++) {
+            for (int x = 0; x < BoardWidth; x++) {
                 grid_[0][x] = PieceType::Empty;
             }
             // Check the same row again because another row moved into it.
@@ -229,7 +229,7 @@ int Game::clearLines() {
 
 void Game::lockPiece() {
     const RotationShape& shape = getShape(activePiece_.type, activePiece_.rotationState);
-    for (int i = 0; i < kCellsPerPiece; i++) {
+    for (int i = 0; i < CellsPerPiece; i++) {
         int x = activePiece_.position.x + shape[i].x;
         int y = activePiece_.position.y + shape[i].y;
         grid_[y][x] = activePiece_.type;
@@ -244,7 +244,7 @@ void Game::lockPiece() {
 
     score_ += points * (level_ + 1);
     linesCleared_ += cleared;
-    level_ = linesCleared_ / kLinesPerLevel;
+    level_ = linesCleared_ / LinesPerLevel;
     holdUsedThisTurn_ = false;
     spawnNext();
 }
@@ -265,8 +265,8 @@ void Game::tick(double deltaSeconds) {
     // The normal loop calls this at 60 Hz, but larger time steps work too.
     while (deltaSeconds > 0.0 && canPlay()) {
         double step = deltaSeconds;
-        if (step > 1.0 / kTickRateHz) {
-            step = 1.0 / kTickRateHz;
+        if (step > 1.0 / TickRateHz) {
+            step = 1.0 / TickRateHz;
         }
         deltaSeconds -= step;
 

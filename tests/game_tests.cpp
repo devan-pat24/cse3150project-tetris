@@ -9,8 +9,8 @@ namespace tetris {
 // board-editing methods to the public interface of Game.
 struct GameTestAccess {
     static void clearBoard(Game& game) {
-        for (int y = 0; y < kBoardTotalHeight; y++) {
-            for (int x = 0; x < kBoardWidth; x++) {
+        for (int y = 0; y < BoardTotalHeight; y++) {
+            for (int x = 0; x < BoardWidth; x++) {
                 game.grid_[y][x] = PieceType::Empty;
             }
         }
@@ -29,7 +29,7 @@ struct GameTestAccess {
 
     static void setLines(Game& game, int lines) {
         game.linesCleared_ = lines;
-        game.level_ = lines / kLinesPerLevel;
+        game.level_ = lines / LinesPerLevel;
     }
 };
 
@@ -45,8 +45,8 @@ void expect(bool condition, const std::string& message) {
 
 int countBlocks(const Game& game) {
     int count = 0;
-    for (int y = 0; y < kBoardTotalHeight; y++) {
-        for (int x = 0; x < kBoardWidth; x++) {
+    for (int y = 0; y < BoardTotalHeight; y++) {
+        for (int x = 0; x < BoardWidth; x++) {
             if (game.getGrid()[y][x] != PieceType::Empty) count++;
         }
     }
@@ -57,7 +57,7 @@ void testReset() {
     Game game;
     expect(game.getState() == GameState::Menu, "New game starts at menu");
     expect(countBlocks(game) == 0, "New board empty");
-    expect(game.getNextQueue().size() == kNextQueueSize, "Queue has five pieces");
+    expect(game.getNextQueue().size() == NextQueueSize, "Queue has five pieces");
     expect(!game.getHeldPiece().has_value(), "Hold initially empty");
     game.setState(GameState::Playing);
     game.hold();
@@ -68,7 +68,7 @@ void testReset() {
            "Reset clears progression");
     expect(!game.getHeldPiece().has_value() && !game.isGameOver(), "Reset clears flags");
     expect(game.getActivePiece().rotationState == 0, "Spawn rotation reset");
-    expect(game.getNextQueue().size() == kNextQueueSize, "Reset refills queue");
+    expect(game.getNextQueue().size() == NextQueueSize, "Reset refills queue");
     expect(game.getState() == GameState::Playing, "Reset preserves application state");
 }
 
@@ -138,10 +138,10 @@ void testWallKicks() {
     game.rotateCCW();
     expect(game.getActivePiece().rotationState == 0 && game.getActivePiece().position.x == 0,
            "I uses two-cell kick");
-    GameTestAccess::setPiece(game, PieceType::T, 0, 3, kBoardTotalHeight - 2);
+    GameTestAccess::setPiece(game, PieceType::T, 0, 3, BoardTotalHeight - 2);
     game.rotateCW();
     expect(game.getActivePiece().rotationState == 1 &&
-           game.getActivePiece().position == GridPos{2,kBoardTotalHeight-3}, "T floor kick");
+           game.getActivePiece().position == GridPos{2,BoardTotalHeight-3}, "T floor kick");
 }
 
 void testBlockedRotation() {
@@ -150,7 +150,7 @@ void testBlockedRotation() {
     GameTestAccess::setPiece(game, PieceType::T, 0, 3, 5);
     // Fill the area around the active piece, leaving its four cells free.
     for (int y = 2; y < 11; y++) {
-        for (int x = 0; x < kBoardWidth; x++) {
+        for (int x = 0; x < BoardWidth; x++) {
             GameTestAccess::setCell(game, x, y, PieceType::J);
         }
     }
@@ -193,7 +193,7 @@ void testBag() {
             PieceType next = game.getNextQueue().front();
             game.hardDrop();
             expect(game.getActivePiece().type == next, "Queue order preserved");
-            expect(game.getNextQueue().size() == kNextQueueSize, "Queue size maintained");
+            expect(game.getNextQueue().size() == NextQueueSize, "Queue size maintained");
             GameTestAccess::clearBoard(game);
         }
         for (int i = 1; i <= 7; i++) expect(counts[i] == 1, "Each bag contains all seven once");
@@ -229,14 +229,14 @@ void testLineClears() {
     for (int rows = 1; rows <= 4; rows++) {
         Game game;
         game.setState(GameState::Playing);
-        for (int y = kBoardTotalHeight - rows; y < kBoardTotalHeight; y++) {
-            for (int x = 0; x < kBoardWidth; x++) {
+        for (int y = BoardTotalHeight - rows; y < BoardTotalHeight; y++) {
+            for (int x = 0; x < BoardWidth; x++) {
                 if (x != 4) GameTestAccess::setCell(game, x, y, PieceType::J);
             }
         }
         // A marker above the cleared rows should fall exactly 'rows' spaces.
         GameTestAccess::setCell(game, 0, 5, PieceType::L);
-        GameTestAccess::setPiece(game, PieceType::I, 1, 2, kBoardTotalHeight - 4);
+        GameTestAccess::setPiece(game, PieceType::I, 1, 2, BoardTotalHeight - 4);
         game.hardDrop();
         expect(game.getLinesCleared() == rows, "Correct number of rows cleared");
         expect(game.getScore() == points[rows], "Correct line-clear score");
@@ -248,7 +248,7 @@ void testLineClears() {
 void testSeparatedLines() {
     Game game;
     game.setState(GameState::Playing);
-    for (int x = 0; x < kBoardWidth; x++) {
+    for (int x = 0; x < BoardWidth; x++) {
         if (x != 4) {
             GameTestAccess::setCell(game, x, 19, PieceType::T);
             GameTestAccess::setCell(game, x, 21, PieceType::T);
@@ -270,7 +270,7 @@ void testLevelsAndGravity() {
     game.tick(0.1);
     expect(game.getActivePiece().position.y == 1 && game.getScore() == 0, "Gravity moves without scoring");
     GameTestAccess::setLines(game, 9);
-    for (int x = 0; x < kBoardWidth; x++) {
+    for (int x = 0; x < BoardWidth; x++) {
         if (x < 3 || x > 6) GameTestAccess::setCell(game, x, 21, PieceType::L);
     }
     GameTestAccess::setPiece(game, PieceType::I, 0, 3, 20);
@@ -281,7 +281,7 @@ void testLevelsAndGravity() {
     expect(game.getActivePiece().position.y == 0, "Level 1 waits 0.8 seconds");
     game.tick(0.1);
     expect(game.getActivePiece().position.y == 1, "Level 1 gravity faster");
-    for (int x = 0; x < kBoardWidth; x++) {
+    for (int x = 0; x < BoardWidth; x++) {
         if (x < 3 || x > 6) GameTestAccess::setCell(game, x, 21, PieceType::L);
     }
     GameTestAccess::setPiece(game, PieceType::I, 0, 3, 20);
@@ -367,7 +367,7 @@ void testPlaySequence() {
         for (int x = 0; x < turn % 4; x++) game.moveRight();
         game.tick(0.1);
         game.hardDrop();
-        expect(game.getNextQueue().size() == kNextQueueSize, "Queue remains full during play");
+        expect(game.getNextQueue().size() == NextQueueSize, "Queue remains full during play");
         expect(game.getScore() >= 0, "Score stays nonnegative");
     }
     expect(game.isGameOver(), "Stack eventually reaches spawn");

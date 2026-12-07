@@ -28,10 +28,10 @@
 namespace tetris {
 
 // One row of the board grid, one PieceType per cell.
-using BoardRow = std::array<PieceType, kBoardWidth>;
+using BoardRow = std::array<PieceType, BoardWidth>;
 
 // Full board grid, including hidden rows above the visible area.
-using BoardGrid = std::array<BoardRow, kBoardTotalHeight>;
+using BoardGrid = std::array<BoardRow, BoardTotalHeight>;
 
 class Game {
 public:
