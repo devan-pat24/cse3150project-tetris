@@ -46,6 +46,7 @@ pkg_check_modules(ALLEGRO_CORE REQUIRED IMPORTED_TARGET allegro-5)
 # ---------------------------------------------------------------------------
 add_library(tetris_core STATIC
     Game.cpp
+    Tetromino.cpp
 )
 target_include_directories(tetris_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tetris_core
@@ -95,3 +96,7 @@ target_link_libraries(build_check PRIVATE tetris_core PkgConfig::ALLEGRO tetris_
 # ---------------------------------------------------------------------------
 enable_testing()
 add_test(NAME build_check COMMAND build_check)
+
+add_executable(game_tests tests/game_tests.cpp)
+target_link_libraries(game_tests PRIVATE tetris_core tetris_warnings)
+add_test(NAME game_tests COMMAND game_tests)

@@ -3,8 +3,8 @@
 // and position. Person A owns the .cpp with real rotation-table data
 // (SRS offsets etc.); this header just fixes the shapes everyone codes against.
 //
-// AI-ASSISTANCE NOTE: Drafted with AI assistance per professor's approval, for
-// boilerplate constants/enums only. Reviewed and adopted by the team.
+// AI-ASSISTANCE NOTE: Original shared header drafted with AI assistance.
+// Person A additions were also AI-assisted; see AI_USAGE_A.md.
 
 #ifndef TETRIS_TETROMINO_H
 #define TETRIS_TETROMINO_H
@@ -45,6 +45,14 @@ struct ActivePiece {
     int rotationState = 0;     // 0..kRotationStates-1
     GridPos position{0, 0};    // origin cell on the board grid
 };
+
+// Offsets from a piece origin, with x increasing right and y increasing down.
+// The renderer can use this for active, ghost, hold and next pieces.
+const RotationShape& getShape(PieceType type, int rotationState);
+
+// Five SRS kick attempts in order (including the unshifted rotation).
+using KickTable = std::array<GridPos, 5>;
+KickTable getWallKicks(PieceType type, int from, int to);
 
 } // namespace tetris
 
