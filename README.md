@@ -20,6 +20,18 @@ The same list is shown on the main menu (`Controls` in `src/Renderer.cpp`). If a
 
 Holding ← or → moves once, waits 0.17 s, then slides one cell every 0.05 s (DAS/ARR). Holding ↓ soft-drops one row every 0.05 s. Switching to another window pauses the game. The timings are in `InputTiming` in `include/InputHandler.h`.
 
+### Scoring and speed
+
+| Clear | Points (× level + 1) |
+|---|---|
+| Single / double / triple / Tetris | 100 / 300 / 500 / 800 |
+| T-spin with no lines / single / double / triple | 400 / 800 / 1200 / 1600 |
+| Soft drop / hard drop | 1 / 2 per row |
+
+A **T-spin** is a T piece whose last move was a rotation and that has at least 3 of the 4 cells diagonal to its center filled (walls and floor count). A **back-to-back** bonus of 1.5× applies to a Tetris or line-clearing T-spin that directly follows another one, with no ordinary line clear in between.
+
+You level up every 10 lines. Each level makes pieces fall 30% faster: 1 row per second at level 0, about 0.7 s per row at level 1, up to 20 rows per second at level 9 and beyond.
+
 ### Sound
 
 Sound effects (move, rotate, hold, lock, line clear, four lines, level up, pause, game over) and the background music are generated in code by `SoundSynth.cpp`, so no sound files are needed and the music is an original tune. To replace one with a recording, put `assets/sounds/<name>.ogg` or `.wav` in the repo, using the names in `soundFileName()` (for the music: `music.ogg`). Only add files you are allowed to share, with their license, like the font in `assets/fonts/`. Without a sound device the game runs silently.

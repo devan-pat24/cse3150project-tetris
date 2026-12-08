@@ -117,6 +117,7 @@ private:
     void lockPiece();
     int clearLines();
     double gravityInterval() const;
+    bool isTSpin() const; // added by Person C: checked just before locking
 
     GameState state_ = GameState::Menu;
 
@@ -134,6 +135,11 @@ private:
     double gravityAccumulator_ = 0.0;
     double lockAccumulator_ = 0.0;
     int lockResets_ = 0;
+
+    // Added by Person C for T-spin and back-to-back scoring.
+    bool lastMoveWasRotation_ = false; // the piece's last successful move
+    bool backToBackReady_ = false;     // the last line clear was "difficult"
+
     std::vector<PieceType> bag_;
     std::mt19937 randomEngine_{std::random_device{}()};
 };

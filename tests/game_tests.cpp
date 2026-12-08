@@ -1,4 +1,5 @@
 #include "Game.h"
+#include <cmath>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -277,8 +278,8 @@ void testLevelsAndGravity() {
     game.hardDrop();
     expect(game.getLinesCleared() == 10 && game.getLevel() == 1 && game.getScore() == 100,
            "Tenth line levels up after scoring");
-    game.tick(0.7);
-    expect(game.getActivePiece().position.y == 0, "Level 1 waits 0.8 seconds");
+    game.tick(0.6);
+    expect(game.getActivePiece().position.y == 0, "Level 1 waits 0.7 seconds");
     game.tick(0.1);
     expect(game.getActivePiece().position.y == 1, "Level 1 gravity faster");
     for (int x = 0; x < BoardWidth; x++) {
@@ -287,6 +288,165 @@ void testLevelsAndGravity() {
     GameTestAccess::setPiece(game, PieceType::I, 0, 3, 20);
     game.hardDrop();
     expect(game.getScore() == 300, "Level 1 line clear scores twice as much");
+}
+
+// ---------------------------------------------------------------------------
+// Added by Person C: gravity curve, T-spins and back-to-back.
+// ---------------------------------------------------------------------------
+
+// Counts how many seconds of ticks it takes for gravity to move the piece
+// one row, measured to the nearest 1/60 s.
+double secondsPerRow(int lines) {
+    Game game;
+    game.setState(GameState::Playing);
+    GameTestAccess::setLines(game, lines);
+    GameTestAccess::setPiece(game, PieceType::O, 0, 3, 0);
+    int ticks = 0;
+    while (game.getActivePiece().position.y == 0 && ticks < 120) {
+        game.tick(1.0 / 60.0);
+        ticks++;
+    }
+    return ticks / 60.0;
+}
+
+void testGravityCurve() {
+    expect(std::abs(secondsPerRow(0) - 1.0) < 0.02, "Level 0: one row per second");
+    expect(std::abs(secondsPerRow(10) - 0.7) < 0.02, "Level 1: 30% faster");
+    expect(std::abs(secondsPerRow(20) - 0.49) < 0.02, "Level 2: 30% faster again");
+    expect(secondsPerRow(30) < secondsPerRow(20), "Every level is faster");
+    expect(std::abs(secondsPerRow(200) - 0.05) < 0.02, "Speed is capped at 20 rows per second");
+}
+
+// The classic T-spin double slot at the bottom of the board:
+//
+//   row 19:  . . . X . . . . . .     X = the overhang that makes the 3rd corner
+//   row 20:  X X X . . . X X X X
+//   row 21:  X X X X . X X X X X
+//
+// The T is placed pointing right (rotation 1) above the gap and rotated
+// clockwise so it points down into the slot.
+void buildTSpinSlot(Game& game, bool overhang, bool rowsFull) {
+    GameTestAccess::clearBoard(game);
+    for (int x = 0; x < BoardWidth; x++) {
+        if (x != 4) GameTestAccess::setCell(game, x, 21, PieceType::J);
+        if (x < 3 || x > 5) GameTestAccess::setCell(game, x, 20, PieceType::J);
+    }
+    if (overhang) GameTestAccess::setCell(game, 3, 19, PieceType::L);
+    if (!rowsFull) {
+        GameTestAccess::setCell(game, 9, 20, PieceType::Empty);
+        GameTestAccess::setCell(game, 9, 21, PieceType::Empty);
+    }
+    GameTestAccess::setPiece(game, PieceType::T, 1, 3, 19);
+}
+
+void testTSpins() {
+    {
+        Game game;
+        game.setState(GameState::Playing);
+        buildTSpinSlot(game, true, true);
+        game.rotateCW();
+        expect(game.getActivePiece().rotationState == 2, "T rotates into the slot");
+        game.hardDrop();
+        expect(game.getLinesCleared() == 2, "T-spin double clears two rows");
+        expect(game.getScore() == 1200, "T-spin double scores 1200");
+    }
+    {
+        Game game;
+        game.setState(GameState::Playing);
+        buildTSpinSlot(game, true, false);
+        game.rotateCW();
+        game.hardDrop();
+        expect(game.getLinesCleared() == 0 && game.getScore() == 400,
+               "T-spin with no lines scores 400");
+    }
+    {
+        Game game;
+        game.setState(GameState::Playing);
+        buildTSpinSlot(game, false, true); // only 2 corners filled
+        game.rotateCW();
+        game.hardDrop();
+        expect(game.getLinesCleared() == 2 && game.getScore() == 300,
+               "Without a third corner it is an ordinary double");
+    }
+    {
+        Game game;
+        game.setState(GameState::Playing);
+        buildTSpinSlot(game, true, true);
+        GameTestAccess::setPiece(game, PieceType::T, 2, 3, 19); // placed, not rotated
+        game.hardDrop();
+        expect(game.getLinesCleared() == 2 && game.getScore() == 300,
+               "A T that did not rotate in is an ordinary double");
+    }
+}
+
+// Four nearly full rows at the bottom and a vertical I to finish them.
+void setUpTetris(Game& game) {
+    for (int y = BoardTotalHeight - 4; y < BoardTotalHeight; y++) {
+        for (int x = 0; x < BoardWidth; x++) {
+            GameTestAccess::setCell(game, x, y, x == 4 ? PieceType::Empty : PieceType::J);
+        }
+    }
+    GameTestAccess::setPiece(game, PieceType::I, 1, 2, BoardTotalHeight - 4);
+}
+
+// One nearly full bottom row and a vertical I that fills its gap.
+void setUpSingle(Game& game) {
+    GameTestAccess::clearBoard(game);
+    for (int x = 0; x < BoardWidth; x++) {
+        if (x != 4) GameTestAccess::setCell(game, x, 21, PieceType::J);
+    }
+    GameTestAccess::setPiece(game, PieceType::I, 1, 2, BoardTotalHeight - 4);
+}
+
+void testBackToBack() {
+    {
+        Game game;
+        game.setState(GameState::Playing);
+        setUpTetris(game);
+        game.hardDrop();
+        expect(game.getScore() == 800, "First Tetris scores 800");
+        setUpTetris(game);
+        game.hardDrop();
+        expect(game.getScore() == 800 + 1200, "Back-to-back Tetris scores 1.5x");
+        setUpTetris(game);
+        game.hardDrop();
+        expect(game.getScore() == 800 + 1200 + 1200, "The chain keeps going");
+    }
+    {
+        Game game;
+        game.setState(GameState::Playing);
+        setUpTetris(game);
+        game.hardDrop();
+        setUpSingle(game);
+        game.hardDrop();
+        expect(game.getScore() == 800 + 100, "A single scores normally");
+        setUpTetris(game);
+        game.hardDrop();
+        expect(game.getScore() == 800 + 100 + 800, "A single breaks the chain");
+    }
+    {
+        Game game;
+        game.setState(GameState::Playing);
+        buildTSpinSlot(game, true, true);
+        game.rotateCW();
+        game.hardDrop();
+        expect(game.getScore() == 1200, "T-spin double");
+        GameTestAccess::clearBoard(game);
+        setUpTetris(game);
+        game.hardDrop();
+        expect(game.getScore() == 1200 + 1200, "T-spin then Tetris is back-to-back");
+    }
+    {
+        Game game;
+        game.setState(GameState::Playing);
+        setUpTetris(game);
+        game.hardDrop();
+        game.reset();
+        game.setState(GameState::Playing);
+        setUpTetris(game);
+        game.hardDrop();
+        expect(game.getScore() == 800, "A new game starts without a chain");
+    }
 }
 
 void testLockDelay() {
@@ -391,6 +551,9 @@ int main() {
         {"One through four line clears", testLineClears},
         {"Separated line clears", testSeparatedLines},
         {"Levels and gravity", testLevelsAndGravity},
+        {"Gravity curve (Person C)", testGravityCurve},
+        {"T-spins (Person C)", testTSpins},
+        {"Back-to-back bonus (Person C)", testBackToBack},
         {"Lock delay", testLockDelay},
         {"Lock reset limit", testLockResetLimit},
         {"Game over and restart", testGameOver},

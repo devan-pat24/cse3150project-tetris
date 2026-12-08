@@ -30,6 +30,7 @@ void Game::reset() {
     level_ = 0;
     linesCleared_ = 0;
     gameOver_ = false;
+    backToBackReady_ = false;
     spawnNext();
     // Person C controls when the game enters Playing.
 }
@@ -65,6 +66,7 @@ bool Game::tryMove(int dx, int dy) {
     moved.position.y += dy;
     if (canPlace(moved)) {
         activePiece_ = moved;
+        lastMoveWasRotation_ = false; // any shift or drop ends a T-spin setup
         return true;
     }
     return false;
@@ -107,6 +109,7 @@ void Game::rotate(int direction) {
         rotated.position.y += kicks[i].y;
         if (canPlace(rotated)) {
             activePiece_ = rotated;
+            lastMoveWasRotation_ = true;
             if (wasGrounded && activePiece_.type != PieceType::O) {
                 resetLockAfterMove();
             }
@@ -172,6 +175,7 @@ void Game::spawnPiece(PieceType type) {
     activePiece_.type = type;
     activePiece_.rotationState = 0;
     activePiece_.position = GridPos{(BoardWidth - 4) / 2, 0};
+    lastMoveWasRotation_ = false;
     gravityAccumulator_ = 0.0;
     lockAccumulator_ = 0.0;
     lockResets_ = 0;
@@ -227,7 +231,34 @@ int Game::clearLines() {
     return cleared;
 }
 
+// T-spin (added by Person C), using the common "3-corner" rule:
+//   - the piece is a T,
+//   - its last successful move was a rotation (not a shift or a drop), and
+//   - at least 3 of the 4 cells diagonal to the T's center are filled
+//     (walls and the floor count as filled).
+// The T's center is cell (1,1) of its 3x3 box in every rotation, so the
+// corners are (0,0), (2,0), (0,2) and (2,2) from the piece's position.
+// Must be checked before the piece is written into the grid.
+bool Game::isTSpin() const {
+    if (activePiece_.type != PieceType::T || !lastMoveWasRotation_) {
+        return false;
+    }
+    const GridPos corners[4] = {{0, 0}, {2, 0}, {0, 2}, {2, 2}};
+    int filled = 0;
+    for (const GridPos& corner : corners) {
+        const int x = activePiece_.position.x + corner.x;
+        const int y = activePiece_.position.y + corner.y;
+        const bool outside = x < 0 || x >= BoardWidth || y < 0 || y >= BoardTotalHeight;
+        if (outside || grid_[y][x] != PieceType::Empty) {
+            filled++;
+        }
+    }
+    return filled >= 3;
+}
+
 void Game::lockPiece() {
+    const bool tSpin = isTSpin();
+
     const RotationShape& shape = getShape(activePiece_.type, activePiece_.rotationState);
     for (int i = 0; i < CellsPerPiece; i++) {
         int x = activePiece_.position.x + shape[i].x;
@@ -237,10 +268,27 @@ void Game::lockPiece() {
 
     int cleared = clearLines();
     int points = 0;
-    if (cleared == 1) points = 100;
+    if (tSpin) {
+        // T-spins score more than the same number of ordinary lines, and
+        // even a T-spin that clears nothing earns points.
+        const int tSpinPoints[4] = {400, 800, 1200, 1600};
+        points = tSpinPoints[cleared < 3 ? cleared : 3];
+    } else if (cleared == 1) points = 100;
     else if (cleared == 2) points = 300;
     else if (cleared == 3) points = 500;
     else if (cleared == 4) points = 800;
+
+    // Back-to-back (added by Person C): a "difficult" clear (a Tetris or a
+    // T-spin that clears lines) right after another difficult clear, with no
+    // ordinary clear in between, scores 1.5x. Locks that clear nothing
+    // don't break the chain.
+    if (cleared > 0) {
+        const bool difficult = cleared == 4 || tSpin;
+        if (difficult && backToBackReady_) {
+            points = points * 3 / 2;
+        }
+        backToBackReady_ = difficult;
+    }
 
     score_ += points * (level_ + 1);
     linesCleared_ += cleared;
@@ -250,9 +298,11 @@ void Game::lockPiece() {
 }
 
 double Game::gravityInterval() const {
+    // Each level makes the piece fall 30% faster (Person C changed this from
+    // 20% so the speed-up is easier to feel), down to 20 rows per second.
     double interval = 1.0;
     for (int i = 0; i < level_; i++) {
-        interval *= 0.8;
+        interval *= 0.7;
         if (interval < 0.05) return 0.05;
     }
     return interval;
