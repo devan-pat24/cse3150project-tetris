@@ -5,9 +5,6 @@
 // Reading and writing use overloaded stream operators, so a table can be
 // written to any std::ostream (a file, a string stream in tests, std::cout)
 // and read back from any std::istream.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 3: high
-// scores). Reviewed by the team.
 
 #ifndef TETRIS_HIGH_SCORES_H
 #define TETRIS_HIGH_SCORES_H

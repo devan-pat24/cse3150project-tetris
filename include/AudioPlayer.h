@@ -5,9 +5,6 @@
 //
 // If the computer has no working sound device, the player turns itself off
 // and every call does nothing, so the game still runs.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 4: audio).
-// Reviewed by the team.
 
 #ifndef TETRIS_AUDIO_PLAYER_H
 #define TETRIS_AUDIO_PLAYER_H

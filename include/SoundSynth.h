@@ -7,9 +7,6 @@
 // the repo (names from soundFileName()); AudioPlayer prefers those files.
 //
 // Plain C++ with no Allegro, so it is unit tested.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 4: audio).
-// Reviewed by the team.
 
 #ifndef TETRIS_SOUND_SYNTH_H
 #define TETRIS_SOUND_SYNTH_H

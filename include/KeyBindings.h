@@ -4,9 +4,6 @@
 // renderer also shows on the menu. If you change a default here, update both.
 //
 // P and Esc are not in this table: they always pause (see PlayingState).
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 2: input).
-// Reviewed by the team.
 
 #ifndef TETRIS_KEY_BINDINGS_H
 #define TETRIS_KEY_BINDINGS_H

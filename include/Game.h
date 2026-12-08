@@ -9,9 +9,6 @@
 //     and reads getState()/getGameOverFlag() to drive the state machine.
 //   - Everyone else can build/link against this header with a stub .cpp
 //     before A's real implementation lands.
-//
-// AI-ASSISTANCE NOTE: Original shared header drafted with AI assistance.
-// Person A additions were also AI-assisted; see AI_USAGE_A.md.
 
 #ifndef TETRIS_GAME_H
 #define TETRIS_GAME_H

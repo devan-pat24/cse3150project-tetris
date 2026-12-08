@@ -1,7 +1,4 @@
 // StateMachine.cpp
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 1: main loop
-// and state machine). Reviewed by the team.
 
 #include "StateMachine.h"
 

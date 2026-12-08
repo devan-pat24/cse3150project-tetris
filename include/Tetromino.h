@@ -2,9 +2,6 @@
 // Shared data types describing a piece on the board: its type, rotation,
 // and position. Person A owns the .cpp with real rotation-table data
 // (SRS offsets etc.); this header just fixes the shapes everyone codes against.
-//
-// AI-ASSISTANCE NOTE: Original shared header drafted with AI assistance.
-// Person A additions were also AI-assisted; see AI_USAGE_A.md.
 
 #ifndef TETRIS_TETROMINO_H
 #define TETRIS_TETROMINO_H

@@ -5,9 +5,6 @@
 // same approach Person B's renderer uses for its effects.
 //
 // Plain C++ with no Allegro: tests build snapshots by hand.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 4: audio).
-// Reviewed by the team.
 
 #ifndef TETRIS_GAME_EVENTS_H
 #define TETRIS_GAME_EVENTS_H

@@ -2,9 +2,6 @@
 // Runs the game: owns the timer and event queue, the Game, the state machine
 // and Person B's Renderer (which owns the window). Every key press and tick
 // is handed to the StateMachine, which passes it on to the current state.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 1: main loop
-// and state machine). Reviewed by the team.
 
 #ifndef TETRIS_APP_H
 #define TETRIS_APP_H

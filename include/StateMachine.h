@@ -4,9 +4,6 @@
 //
 // Has no window or event-loop code, so it can be tested without opening a
 // display (see tests/state_machine_tests.cpp).
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 1: main loop
-// and state machine). Reviewed by the team.
 
 #ifndef TETRIS_STATE_MACHINE_H
 #define TETRIS_STATE_MACHINE_H

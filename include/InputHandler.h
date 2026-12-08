@@ -12,9 +12,6 @@
 //
 // Time comes in through update(), driven by the fixed-timestep loop, so the
 // handler has no clock of its own and can be tested with exact time steps.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 2: input).
-// Reviewed by the team.
 
 #ifndef TETRIS_INPUT_HANDLER_H
 #define TETRIS_INPUT_HANDLER_H

@@ -1,9 +1,6 @@
 // high_score_tests.cpp
 // Checks the high-score table, its stream operators and file saving.
 // Run with: ctest --test-dir build --output-on-failure
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 3: high
-// scores). Reviewed by the team.
 
 #include <cstdio>
 #include <fstream>

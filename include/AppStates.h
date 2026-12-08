@@ -4,9 +4,6 @@
 //
 // Keys follow the controls table in README.md, which Person B's renderer
 // also shows on the menu and the pause and game-over screens.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 1: main loop
-// and state machine). Reviewed by the team.
 
 #ifndef TETRIS_APP_STATES_H
 #define TETRIS_APP_STATES_H

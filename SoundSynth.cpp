@@ -1,9 +1,6 @@
 // SoundSynth.cpp
 // A tiny "chiptune" synthesizer: square, triangle and noise waves with a
 // simple volume envelope, the classic sound of old game consoles.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 4: audio).
-// Reviewed by the team.
 
 #include "SoundSynth.h"
 

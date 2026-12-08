@@ -1,7 +1,4 @@
 // AudioPlayer.cpp
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 4: audio).
-// Reviewed by the team.
 
 #include "AudioPlayer.h"
 

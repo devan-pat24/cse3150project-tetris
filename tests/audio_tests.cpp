@@ -2,9 +2,6 @@
 // Checks game-event detection and the sound synthesizer without a sound
 // device. (Whether it sounds good is checked by ear.)
 // Run with: ctest --test-dir build --output-on-failure
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 4: audio).
-// Reviewed by the team.
 
 #include <algorithm>
 #include <cstdio>

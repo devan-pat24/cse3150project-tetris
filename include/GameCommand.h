@@ -8,9 +8,6 @@
 //   ConcreteCommands -> MoveLeftCommand, ..., HoldCommand
 //   Receiver         -> Game (Person A)
 //   Invoker          -> InputHandler
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 2: input).
-// Reviewed by the team.
 
 #ifndef TETRIS_GAME_COMMAND_H
 #define TETRIS_GAME_COMMAND_H

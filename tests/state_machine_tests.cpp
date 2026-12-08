@@ -2,9 +2,6 @@
 // Checks every state transition against Person A's real Game, without
 // opening a window.
 // Run with: ctest --test-dir build --output-on-failure
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 1: main loop
-// and state machine). Reviewed by the team.
 
 #include <cstdio>
 #include <utility>

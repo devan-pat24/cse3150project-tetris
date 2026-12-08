@@ -3,9 +3,6 @@
 // Time steps are powers of two (0.0625, 0.125, ...) so the sums are exact
 // in floating point and the checks can't fail by rounding.
 // Run with: ctest --test-dir build --output-on-failure
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 2: input).
-// Reviewed by the team.
 
 #include <cstdio>
 #include <memory>

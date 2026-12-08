@@ -1,7 +1,4 @@
 // HighScores.cpp
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 3: high
-// scores). Reviewed by the team.
 
 #include "HighScores.h"
 

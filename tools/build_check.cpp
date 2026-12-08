@@ -6,8 +6,6 @@
 //
 // Run after setting up a new computer:  ./build/build_check
 // Exit code 0 means the machine is ready to build the game.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance as build infrastructure only.
 
 #include <cstdint>
 #include <cstdio>

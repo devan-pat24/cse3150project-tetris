@@ -4,9 +4,6 @@
 // implement this interface and register with the StateMachine (the
 // Subject). The StateMachine only knows this interface, not what the
 // observers do, so new reactions need no change to the state machine.
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 3: high
-// scores). Reviewed by the team.
 
 #ifndef TETRIS_STATE_OBSERVER_H
 #define TETRIS_STATE_OBSERVER_H

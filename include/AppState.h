@@ -9,9 +9,6 @@
 // Each screen's key handling lives in its own class instead of one big
 // switch over GameState. Calls go through virtual functions, so which
 // onKeyDown() runs is decided at run time (dynamic binding).
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 1: main loop
-// and state machine). Reviewed by the team.
 
 #ifndef TETRIS_APP_STATE_H
 #define TETRIS_APP_STATE_H

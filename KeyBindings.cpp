@@ -1,7 +1,4 @@
 // KeyBindings.cpp
-//
-// AI-ASSISTANCE NOTE: Written with AI assistance (Person C, step 2: input).
-// Reviewed by the team.
 
 #include "KeyBindings.h"
 
