@@ -74,10 +74,50 @@ App::App() : machine_(game_) {
     machine_.addObserver(*this);
 }
 
-void App::onStateChanged(GameState /*from*/, GameState to) {
-    if (to != GameState::GameOver) {
-        return;
+void App::onStateChanged(GameState from, GameState to) {
+    switch (to) {
+        case GameState::Playing:
+            if (from == GameState::Paused) {
+                audio_.resumeMusic();
+            } else {
+                // A new game: compare future snapshots with this fresh board.
+                events_.reset(GameSnapshot::of(game_));
+                audio_.startMusic();
+            }
+            break;
+
+        case GameState::Paused:
+            audio_.pauseMusic();
+            audio_.play(SoundId::Pause);
+            break;
+
+        case GameState::GameOver:
+            audio_.stopMusic();
+            audio_.play(SoundId::GameOver);
+            recordFinalScore();
+            break;
+
+        case GameState::Menu:
+            audio_.stopMusic();
+            break;
     }
+}
+
+void App::playGameEventSounds() {
+    for (const GameEvent event : events_.update(GameSnapshot::of(game_))) {
+        switch (event) {
+            case GameEvent::Moved:     audio_.play(SoundId::Move);      break;
+            case GameEvent::Rotated:   audio_.play(SoundId::Rotate);    break;
+            case GameEvent::Held:      audio_.play(SoundId::Hold);      break;
+            case GameEvent::Locked:    audio_.play(SoundId::Lock);      break;
+            case GameEvent::LineClear: audio_.play(SoundId::LineClear); break;
+            case GameEvent::FourLines: audio_.play(SoundId::FourLines); break;
+            case GameEvent::LevelUp:   audio_.play(SoundId::LevelUp);   break;
+        }
+    }
+}
+
+void App::recordFinalScore() {
     if (!highScores_.add(game_.getScore())) {
         return; // didn't make the table: nothing to save
     }
@@ -101,11 +141,16 @@ void App::run() {
                 // One fixed step of game time per timer event, however fast
                 // or slow drawing is.
                 machine_.tick(TickSeconds);
+                playGameEventSounds();
                 redraw = true;
                 break;
 
             case ALLEGRO_EVENT_KEY_DOWN:
+                if (event.keyboard.keycode == ALLEGRO_KEY_M) {
+                    audio_.toggleMute(); // works on every screen
+                }
                 machine_.handleKeyDown(event.keyboard.keycode);
+                playGameEventSounds();
                 redraw = true;
                 break;
 

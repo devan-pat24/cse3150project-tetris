@@ -111,6 +111,7 @@ const ControlHint Controls[] = {
     {"SPACE", "HARD DROP"},
     {"C", "HOLD"},
     {"P / ESC", "PAUSE"},
+    {"M", "MUTE"}, // added by Person C with the audio
 };
 
 const char* const StartPrompt = "PRESS ENTER";
@@ -464,7 +465,8 @@ void Renderer::drawMenu(double now) const {
 
     // Controls, keys right-aligned against the actions.
     const float controlsTop = 320.0f;
-    drawPanel(70.0f, controlsTop, static_cast<float>(WindowWidthPx) - 70.0f, 560.0f);
+    // Bottom edge fits 8 control rows (26 px each); it was 560 for 7 rows.
+    drawPanel(70.0f, controlsTop, static_cast<float>(WindowWidthPx) - 70.0f, 586.0f);
     al_draw_text(mediumFont_.get(), LabelColor, centerX, controlsTop + 16.0f,
                  ALLEGRO_ALIGN_CENTRE, "CONTROLS");
     float rowY = controlsTop + 52.0f;

@@ -12,7 +12,9 @@
 #include <string>
 
 #include "AllegroResources.h"
+#include "AudioPlayer.h"
 #include "Game.h"
+#include "GameEvents.h"
 #include "HighScores.h"
 #include "Renderer.h"
 #include "StateMachine.h"
@@ -21,7 +23,7 @@
 namespace tetris {
 
 // App observes its own state machine (Observer pattern) to record the
-// final score whenever a game ends.
+// final score when a game ends and to start, pause and stop the music.
 class App final : public StateObserver {
 public:
     // Initialises Allegro and creates the window. Throws std::runtime_error
@@ -35,11 +37,17 @@ public:
     // Runs until the window is closed or a state asks to quit.
     void run();
 
-    // StateObserver: on GameOver, records the score, saves the file and
-    // hands the new list to the renderer.
+    // StateObserver: plays the screen-change sounds and music, and on
+    // GameOver records the score, saves the file and updates the renderer.
     void onStateChanged(GameState from, GameState to) override;
 
 private:
+    // Plays a sound for everything that happened in the game since the
+    // last call (moves, locks, line clears, ...).
+    void playGameEventSounds();
+
+    void recordFinalScore();
+
     // Calls al_init() and installs the keyboard. It is the first member, so
     // this happens before the Renderer below is constructed.
     struct AllegroSystem {
@@ -49,6 +57,8 @@ private:
     // Members are constructed top to bottom and destroyed bottom to top.
     AllegroSystem system_;
     Renderer renderer_;   // Person B: creates the window and draws each frame
+    AudioPlayer audio_;
+    GameEventDetector events_;
     TimerPtr timer_;
     EventQueuePtr queue_;
     Game game_;

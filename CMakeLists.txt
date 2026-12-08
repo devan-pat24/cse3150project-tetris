@@ -72,8 +72,9 @@ target_link_libraries(tetris_render
 # ---------------------------------------------------------------------------
 # tetris_states: Person C's logic with no window or event-loop code: the
 # app state machine (State and Observer patterns), input handling (Command
-# pattern, DAS/ARR) and the high-score table. Tested by
-# state_machine_tests, input_tests and high_score_tests.
+# pattern, DAS/ARR), the high-score table, game-event detection and the
+# sound synthesizer. Tested by state_machine_tests, input_tests,
+# high_score_tests and audio_tests.
 # ---------------------------------------------------------------------------
 add_library(tetris_states STATIC
     AppStates.cpp
@@ -81,6 +82,8 @@ add_library(tetris_states STATIC
     KeyBindings.cpp
     InputHandler.cpp
     HighScores.cpp
+    GameEvents.cpp
+    SoundSynth.cpp
 )
 target_link_libraries(tetris_states
     PUBLIC  tetris_core
@@ -94,6 +97,7 @@ target_link_libraries(tetris_states
 set(TETRIS_APP_SOURCES
     main.cpp
     App.cpp
+    AudioPlayer.cpp
 )
 
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
@@ -176,3 +180,9 @@ add_test(NAME input_tests COMMAND input_tests)
 add_executable(high_score_tests tests/high_score_tests.cpp)
 target_link_libraries(high_score_tests PRIVATE tetris_states tetris_warnings)
 add_test(NAME high_score_tests COMMAND high_score_tests)
+
+# Person C: game-event detection and the sound synthesizer (no sound device).
+add_executable(audio_tests tests/audio_tests.cpp)
+target_link_libraries(audio_tests PRIVATE tetris_states tetris_warnings)
+target_compile_definitions(audio_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+add_test(NAME audio_tests COMMAND audio_tests)
