@@ -70,16 +70,39 @@ target_link_libraries(tetris_render
 )
 
 # ---------------------------------------------------------------------------
+# tetris_states: Person C's logic with no window or event-loop code: the
+# app state machine (State and Observer patterns), input handling (Command
+# pattern, DAS/ARR), the high-score table, game-event detection and the
+# sound synthesizer. Tested by state_machine_tests, input_tests,
+# high_score_tests and audio_tests.
+# ---------------------------------------------------------------------------
+add_library(tetris_states STATIC
+    AppStates.cpp
+    StateMachine.cpp
+    KeyBindings.cpp
+    InputHandler.cpp
+    HighScores.cpp
+    GameEvents.cpp
+    SoundSynth.cpp
+)
+target_link_libraries(tetris_states
+    PUBLIC  tetris_core
+    PRIVATE tetris_warnings
+)
+
+# ---------------------------------------------------------------------------
 # tetris: the game itself (loop, input, audio).
 # Built once main.cpp exists. Add C's .cpp files to TETRIS_APP_SOURCES.
 # ---------------------------------------------------------------------------
 set(TETRIS_APP_SOURCES
     main.cpp
+    App.cpp
+    AudioPlayer.cpp
 )
 
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
     add_executable(tetris ${TETRIS_APP_SOURCES})
-    target_link_libraries(tetris PRIVATE tetris_render tetris_warnings)
+    target_link_libraries(tetris PRIVATE tetris_states tetris_render tetris_warnings)
 
     # Copy assets/ (fonts, sounds, images) next to the executable so the game
     # can load them with relative paths.
@@ -140,3 +163,26 @@ target_link_libraries(render_tests PRIVATE tetris_core tetris_warnings)
 target_compile_definitions(render_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
 add_test(NAME render_tests COMMAND render_tests)
 add_test(NAME game_tests COMMAND game_tests)
+
+# Person C: every state transition, without opening a window.
+add_executable(state_machine_tests tests/state_machine_tests.cpp)
+target_link_libraries(state_machine_tests PRIVATE tetris_states tetris_warnings)
+target_compile_definitions(state_machine_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+add_test(NAME state_machine_tests COMMAND state_machine_tests)
+
+# Person C: key bindings and held-key timing (DAS/ARR), without a window.
+add_executable(input_tests tests/input_tests.cpp)
+target_link_libraries(input_tests PRIVATE tetris_states tetris_warnings)
+target_compile_definitions(input_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+add_test(NAME input_tests COMMAND input_tests)
+
+# Person C: high-score table, its stream operators and file saving.
+add_executable(high_score_tests tests/high_score_tests.cpp)
+target_link_libraries(high_score_tests PRIVATE tetris_states tetris_warnings)
+add_test(NAME high_score_tests COMMAND high_score_tests)
+
+# Person C: game-event detection and the sound synthesizer (no sound device).
+add_executable(audio_tests tests/audio_tests.cpp)
+target_link_libraries(audio_tests PRIVATE tetris_states tetris_warnings)
+target_compile_definitions(audio_tests PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+add_test(NAME audio_tests COMMAND audio_tests)
